@@ -13,7 +13,14 @@
           "check_interval": "Check interval (seconds)",
           "auto_assist_enabled": "Enable Auto-Assist (geofencing & open window)"
         }
+      },
+      "mfa": {
+        "title": "Tado Email / 2FA Verification",
+        "description": "Account: {username}\n\n1. Open {verification_url} and confirm your Tado login (including Email 2FA code if prompted).\n2. Click Submit below once approved."
       }
+    },
+    "error": {
+      "mfa_pending": "Verification not completed yet. Please approve the login link first."
     },
     "abort": {
       "already_configured": "This Tado account is already configured."

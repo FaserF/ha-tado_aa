@@ -1,15 +1,18 @@
-"""Automatic migration from the legacy tado_aa Home Assistant add-on."""
+"""Automatic migration from legacy tado_aa add-on & official HA tado integration."""
 
 from __future__ import annotations
 
 import logging
 import os
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import aiohttp
 
 from .const import DEFAULT_MAX_TEMP, DEFAULT_MIN_TEMP, LEGACY_ADDON_SLUGS
+
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -17,16 +20,25 @@ SUPERVISOR_URL = "http://supervisor"
 
 
 @dataclass(slots=True)
+class TadoAccountConfig:
+    """Single Tado account configuration."""
+
+    username: str
+    password: str = ""
+    min_temp: int = DEFAULT_MIN_TEMP
+    max_temp: int = DEFAULT_MAX_TEMP
+    refresh_token: str = ""
+
+
+@dataclass(slots=True)
 class TadoAddonMigrationData:
-    """Extracted configuration from legacy tado_aa add-on."""
+    """Extracted configuration from legacy tado_aa add-on and/or official tado."""
 
     found: bool = False
     slug: str = ""
     running: bool = False
-    username: str = ""
-    password: str = ""
-    min_temp: int = DEFAULT_MIN_TEMP
-    max_temp: int = DEFAULT_MAX_TEMP
+    accounts: list[TadoAccountConfig] = field(default_factory=list)
+    official_tado_found: bool = False
     details: list[str] = field(default_factory=list)
 
 
@@ -35,9 +47,43 @@ def _supervisor_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"} if token else {}
 
 
-async def detect_legacy_tado_addon(session: aiohttp.ClientSession) -> TadoAddonMigrationData:
-    """Detect installed legacy tado_aa add-on via Supervisor API."""
+def detect_official_tado_accounts(hass: HomeAssistant) -> list[TadoAccountConfig]:
+    """Detect accounts configured in the official Home Assistant 'tado' integration."""
+    accounts: list[TadoAccountConfig] = []
+    for entry in hass.config_entries.async_entries("tado"):
+        merged = {**entry.data, **entry.options}
+        username = str(merged.get("username") or entry.title or "").strip()
+        password = str(merged.get("password", "")).strip()
+        refresh_token = str(merged.get("refresh_token", "")).strip()
+        if username or refresh_token:
+            accounts.append(
+                TadoAccountConfig(
+                    username=username,
+                    password=password,
+                    refresh_token=refresh_token,
+                )
+            )
+    return accounts
+
+
+async def detect_legacy_tado_addon(
+    session: aiohttp.ClientSession,
+    hass: HomeAssistant | None = None,
+) -> TadoAddonMigrationData:
+    """Detect installed legacy tado_aa add-on (all accounts) and official tado entries."""
     result = TadoAddonMigrationData()
+    seen_users: set[str] = set()
+
+    if hass is not None:
+        official = detect_official_tado_accounts(hass)
+        if official:
+            result.official_tado_found = True
+            for acc in official:
+                if acc.username.lower() not in seen_users:
+                    seen_users.add(acc.username.lower())
+                    result.accounts.append(acc)
+            result.details.append(f"Detected {len(official)} official Tado integration account(s)")
+
     headers = _supervisor_headers()
     if not headers:
         return result
@@ -56,25 +102,44 @@ async def detect_legacy_tado_addon(session: aiohttp.ClientSession) -> TadoAddonM
                 if not info.get("version"):
                     continue
                 opts = info.get("options") or {}
-                username = str(opts.get("username", "")).strip()
-                password = str(opts.get("password", "")).strip()
-                min_temp = int(opts.get("minTemp", DEFAULT_MIN_TEMP))
-                max_temp = int(opts.get("maxTemp", DEFAULT_MAX_TEMP))
-                accounts = opts.get("accounts") or []
-                if not username and isinstance(accounts, list) and accounts:
-                    first = accounts[0] or {}
-                    username = str(first.get("username", "")).strip()
-                    password = str(first.get("password", "")).strip()
-                    min_temp = int(first.get("minTemp", min_temp))
-                    max_temp = int(first.get("maxTemp", max_temp))
+                base_min = int(opts.get("minTemp", DEFAULT_MIN_TEMP))
+                base_max = int(opts.get("maxTemp", DEFAULT_MAX_TEMP))
+
+                primary_user = str(opts.get("username", "")).strip()
+                primary_pass = str(opts.get("password", "")).strip()
+                if primary_user and primary_user.lower() not in seen_users:
+                    seen_users.add(primary_user.lower())
+                    result.accounts.append(
+                        TadoAccountConfig(
+                            username=primary_user,
+                            password=primary_pass,
+                            min_temp=base_min,
+                            max_temp=base_max,
+                        )
+                    )
+
+                for acct in opts.get("accounts") or []:
+                    if not isinstance(acct, dict):
+                        continue
+                    u = str(acct.get("username", "")).strip()
+                    p = str(acct.get("password", "")).strip()
+                    if u and u.lower() not in seen_users:
+                        seen_users.add(u.lower())
+                        result.accounts.append(
+                            TadoAccountConfig(
+                                username=u,
+                                password=p,
+                                min_temp=int(acct.get("minTemp", base_min)),
+                                max_temp=int(acct.get("maxTemp", base_max)),
+                            )
+                        )
+
                 result.found = True
                 result.slug = slug
                 result.running = info.get("state") == "started"
-                result.username = username
-                result.password = password
-                result.min_temp = min_temp
-                result.max_temp = max_temp
-                result.details.append(f"Detected {slug} (state={info.get('state')})")
+                result.details.append(
+                    f"Detected {slug} with {len(result.accounts)} account(s) (state={info.get('state')})"
+                )
                 break
         except (aiohttp.ClientError, ValueError, TypeError) as err:
             _LOGGER.debug("Supervisor check for %s failed: %s", slug, err)
