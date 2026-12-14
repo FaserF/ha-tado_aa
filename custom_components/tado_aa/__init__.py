@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
@@ -29,10 +30,26 @@ def _iter_marketplace_repos(repos: object) -> list[object]:
     return []
 
 
+async def _async_wait_for_marketplace(hass: HomeAssistant) -> None:
+    """Wait for HA startup and Marketplace/HACS manager initialization."""
+    if not hass.is_running:
+        started = asyncio.Event()
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set())
+        try:
+            await asyncio.wait_for(started.wait(), timeout=180)
+        except TimeoutError:
+            return
+    for _ in range(12):
+        if hass.data.get("marketplace") is not None or hass.data.get("hacs") is not None:
+            return
+        await asyncio.sleep(5)
+
+
 async def async_ensure_marketplace_repo(
     hass: HomeAssistant, repo_full_name: str = "FaserF/ha-tado_aa"
 ) -> bool:
     """Ensure the repository is registered in Home Assistant Marketplace (fka HACS)."""
+    await _async_wait_for_marketplace(hass)
     registered = False
     for domain in ("marketplace", "hacs"):
         manager = hass.data.get(domain)
