@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Optional explicit release tag (e.g. v1.0.23, or target tag for re-release)"
+        required: false
+        default: ""
+        type: string
+      channel:
+        description: "Release channel (stable, rc, beta, nightly)"
+        required: false
+        default: "stable"
+        type: choice
+        options:
+          - stable
+          - rc
+          - beta
+          - nightly
+      bump_level:
+        description: "Version increment level (patch, minor, major, hotfix)"
+        required: false
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - hotfix
+      version_override:
+        description: "Force explicit version (e.g. 1.2.3; overrides auto bump)"
+        required: false
+        default: ""
+        type: string
+      sync_counterpart:
+        description: "Trigger paired counterpart release sync (if configured)"
+        required: false
+        default: true
+        type: boolean
+      re_release:
+        description: "Re-release / update existing tag & release without bumping version"
+        required: false
+        default: false
+        type: boolean
+      draft:
+        description: "Create as draft release"
+        required: false
+        default: false
+        type: boolean
+      custom_message:
+        description: "Optional highlight note prepended to release notes"
+        required: false
+        default: ""
+        type: string
+      post_dev_bump:
+        description: "Post-release -dev0 bump ('auto', 'true', 'false')"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - "true"
+          - "false"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: ./.github/workflows/reusable-release.yml
+    with:
+      tag_name: ${{ github.event_name == 'push' && github.ref_name || inputs.tag_name }}
+      channel: ${{ inputs.channel || 'stable' }}
+      bump_level: ${{ inputs.bump_level || 'patch' }}
+      version_override: ${{ inputs.version_override || '' }}
+      sync_counterpart: ${{ inputs.sync_counterpart != false }}
+      re_release: ${{ inputs.re_release || false }}
+      draft: ${{ inputs.draft || false }}
+      custom_message: ${{ inputs.custom_message || '' }}
+      post_dev_bump: ${{ inputs.post_dev_bump || 'auto' }}
+      floating_major_tag: true
+    secrets: inherit

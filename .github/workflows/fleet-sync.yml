@@ -1,0 +1,96 @@
+name: Fleet Autonomous Template Sync
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"  # Every Monday at 04:00 UTC
+  repository_dispatch:
+    types: [sync_fleet, new_repo]
+  workflow_dispatch:
+    inputs:
+      target_repo:
+        description: "Specific repository to sync (e.g. FaserF/ha-openwrt), or leave blank for all"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run without committing/opening PRs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: fleet-template-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Fleet Template Harmonizer (faserf-hermes-agent[bot])
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Bot App Secrets
+        env:
+          BOT_APP_ID: ${{ secrets.BOT_APP_ID }}
+          BOT_PRIVATE_KEY: ${{ secrets.BOT_PRIVATE_KEY }}
+        run: |
+          if [ -z "$BOT_APP_ID" ] || [ -z "$BOT_PRIVATE_KEY" ]; then
+            echo "::error::BOT_APP_ID or BOT_PRIVATE_KEY secret is missing. Configure them under Settings -> Secrets -> Actions or Infisical (Jarvis-Fleet)."
+            exit 1
+          fi
+
+      - name: Generate Bot Token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: FaserF
+
+      - name: Checkout Template Repository
+        uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Setup Python (3.15 preferred)
+        id: setup-python-primary
+        uses: actions/setup-python@v7
+        continue-on-error: true
+        with:
+          python-version: "3.15"
+
+      - name: Setup Python (3.14 fallback)
+        if: steps.setup-python-primary.outcome != 'success'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install Sync Dependencies
+        run: python -c "import yaml" 2>/dev/null || pip install pyyaml --quiet
+
+      - name: Setup Git Identity as faserf-hermes-agent[bot]
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config --global user.name "faserf-hermes-agent[bot]"
+          git config --global user.email "342667397+faserf-hermes-agent[bot]@users.noreply.github.com"
+          gh auth setup-git
+
+      - name: Run Autonomous Fleet Sync
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GIT_TERMINAL_PROMPT: "0"
+          GIT_ASKPASS: "echo"
+          TARGET_REPO: ${{ github.event.inputs.target_repo || github.event.client_payload.repository || '' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || false }}
+        run: |
+          ARGS="--apply"
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS=""
+          fi
+          if [ -n "$TARGET_REPO" ]; then
+            python scripts/fleet_template_sync.py --repos "$TARGET_REPO" $ARGS
+          else
+            python scripts/fleet_template_sync.py --all $ARGS
+          fi
