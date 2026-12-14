@@ -56,8 +56,20 @@
   },
   "issues": {
     "legacy_addon_running": {
-      "title": "Altes tado_aa Add-on läuft noch",
-      "description": "Das veraltete Add-on ({slug}) läuft noch parallel. Stoppe es unter Einstellungen -> Apps."
+      "title": "Veraltetes Add-on ({slug}) läuft noch",
+      "description": "Das veraltete Add-on ({slug}) läuft noch parallel zu Tado Auto-Assist. Klicke auf Beheben, um Konten zu übernehmen und das Add-on automatisch zu stoppen.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Veraltetes Add-on migrieren & stoppen ({slug})",
+            "description": "Bestätige die Übernahme der Konten und Limits aus {slug} sowie das Stoppen des veralteten Add-ons.",
+            "data": {
+              "import_data": "Konfiguration & Konten aus Add-on übernehmen",
+              "stop_addon": "Veraltetes Add-on nach Migration stoppen"
+            }
+          }
+        }
+      }
     }
   }
 }

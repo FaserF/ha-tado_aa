@@ -56,8 +56,20 @@
   },
   "issues": {
     "legacy_addon_running": {
-      "title": "Legacy tado_aa add-on is still running",
-      "description": "The deprecated add-on ({slug}) is still running alongside Tado Auto-Assist. Stop it in Settings -> Apps to avoid duplicate API calls."
+      "title": "Legacy add-on ({slug}) is still running",
+      "description": "The deprecated add-on ({slug}) is still running alongside Tado Auto-Assist. Click Fix to import its accounts and stop it automatically.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Migrate & stop legacy add-on ({slug})",
+            "description": "Confirm importing accounts and limits from {slug} and stopping the deprecated add-on.",
+            "data": {
+              "import_data": "Import configuration & accounts from add-on",
+              "stop_addon": "Stop legacy add-on after migration"
+            }
+          }
+        }
+      }
     }
   }
 }
