@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Tado Auto-Assist",
+        "description": "{migration_status}",
+        "data": {
+          "username": "Tado Email / Username",
+          "password": "Tado Password",
+          "min_temp": "Minimum Temperature (°C)",
+          "max_temp": "Maximum Temperature (°C)",
+          "enable_temp_limit": "Enforce min/max temperature limits",
+          "check_interval": "Check interval (seconds)",
+          "auto_assist_enabled": "Enable Auto-Assist (geofencing & open window)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This Tado account is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tado Auto-Assist Options",
+        "data": {
+          "min_temp": "Minimum Temperature (°C)",
+          "max_temp": "Maximum Temperature (°C)",
+          "enable_temp_limit": "Enforce min/max temperature limits",
+          "check_interval": "Check interval (seconds)",
+          "auto_assist_enabled": "Enable Auto-Assist"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "presence": { "name": "Home presence" },
+      "open_windows": { "name": "Open windows" },
+      "zones_count": { "name": "Active zones" }
+    },
+    "switch": {
+      "auto_assist": { "name": "Auto-Assist" },
+      "temp_limit": { "name": "Temperature limits" }
+    },
+    "button": {
+      "check_now": { "name": "Check now" }
+    }
+  },
+  "issues": {
+    "legacy_addon_running": {
+      "title": "Legacy tado_aa add-on is still running",
+      "description": "The deprecated add-on ({slug}) is still running alongside Tado Auto-Assist. Stop it in Settings -> Apps to avoid duplicate API calls."
+    }
+  }
+}

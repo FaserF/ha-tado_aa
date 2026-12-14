@@ -1,0 +1,22 @@
+{
+  "domain": "tado_aa",
+  "name": "Tado Auto-Assist",
+  "after_dependencies": [
+    "hassio",
+    "repairs"
+  ],
+  "codeowners": [
+    "@FaserF"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/FaserF/ha-tado_aa",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/FaserF/ha-tado_aa/issues",
+  "quality_scale": "silver",
+  "requirements": [
+    "python-tado>=0.18.0"
+  ],
+  "version": "0.1.0"
+}

@@ -1,0 +1,34 @@
+[tool.poetry]
+name = "ha-tado_aa"
+version = "0.1.0"
+description = "Home Assistant Tado Auto-Assist Integration"
+authors = ["FaserF"]
+readme = "README.md"
+packages = [{include = "custom_components"}]
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.16"
+python-tado = ">=0.18.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.0.0"
+pytest-homeassistant-custom-component = "^0.13"
+ruff = "^0.15.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4"]
+ignore = ["E501", "B008", "SIM102", "SIM105", "SIM117", "E402", "B017", "ARG001", "RUF012", "BLE001"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = "."
+addopts = "-p no:socket"
