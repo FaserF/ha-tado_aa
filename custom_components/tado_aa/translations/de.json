@@ -23,7 +23,8 @@
       "mfa_pending": "Bestätigung noch nicht abgeschlossen. Bitte zuerst den Login-Link bestätigen."
     },
     "abort": {
-      "already_configured": "Dieses Tado-Konto ist bereits eingerichtet."
+      "already_configured": "Dieses Tado-Konto ist bereits eingerichtet.",
+      "no_accounts_found": "Keine Tado-Konten im veralteten Add-on gefunden."
     }
   },
   "options": {

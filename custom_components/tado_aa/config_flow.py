@@ -186,6 +186,45 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
             },
         )
 
+    async def async_step_hassio(
+        self, discovery_info: Any
+    ) -> ConfigFlowResult:
+        """Handle Supervisor add-on discovery for automatic zero-touch migration."""
+        session = async_get_clientsession(self.hass)
+        addon = await detect_legacy_tado_addon(session, self.hass)
+        if not addon.accounts:
+            return self.async_abort(reason="no_accounts_found")
+
+        first = addon.accounts[0]
+        await self.async_set_unique_id(first.username.lower())
+        self._abort_if_unique_id_configured()
+
+        accounts = [
+            {
+                CONF_USERNAME: a.username,
+                CONF_PASSWORD: a.password,
+                CONF_MIN_TEMP: a.min_temp,
+                CONF_MAX_TEMP: a.max_temp,
+            }
+            for a in addon.accounts
+        ]
+        if addon.running and addon.slug:
+            await stop_legacy_tado_addon(session, addon.slug)
+
+        self._pending_data = {
+            CONF_USERNAME: first.username,
+            CONF_PASSWORD: first.password,
+            CONF_MIN_TEMP: first.min_temp,
+            CONF_MAX_TEMP: first.max_temp,
+            CONF_ENABLE_TEMP_LIMIT: True,
+            CONF_CHECK_INTERVAL: DEFAULT_CHECK_INTERVAL,
+            CONF_AUTO_ASSIST_ENABLED: True,
+            "accounts": accounts,
+            CONF_MIGRATED_FROM_ADDON: True,
+        }
+        self._mfa_queue = list(accounts)
+        return await self._advance_mfa_or_create()
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:

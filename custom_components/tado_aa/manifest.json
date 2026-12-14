@@ -11,6 +11,11 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/FaserF/ha-tado_aa",
+  "hassio": [
+    "tado_aa",
+    "605cee21_tado_aa",
+    "edfe50eb_tado_aa"
+  ],
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FaserF/ha-tado_aa/issues",

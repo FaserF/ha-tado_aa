@@ -23,7 +23,8 @@
       "mfa_pending": "Verification not completed yet. Please approve the login link first."
     },
     "abort": {
-      "already_configured": "This Tado account is already configured."
+      "already_configured": "This Tado account is already configured.",
+      "no_accounts_found": "No Tado accounts found in the legacy add-on."
     }
   },
   "options": {
