@@ -28,9 +28,7 @@ async def async_ensure_marketplace_repo(
         repos = getattr(manager, "repositories", None)
         if isinstance(repos, dict):
             for repo_obj in repos.values():
-                full_name = (
-                    getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
-                )
+                full_name = getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
                 if full_name.lower() == repo_full_name.lower():
                     return True
         register_fn = getattr(manager, "async_register_repository", None)

@@ -26,7 +26,12 @@ async def test_tado_multi_account_migration_and_official_tado() -> None:
                     "minTemp": 5,
                     "maxTemp": 25,
                     "accounts": [
-                        {"username": "blueskywolf00@gmail.com", "password": "p2", "minTemp": 6, "maxTemp": 24}
+                        {
+                            "username": "blueskywolf00@gmail.com",
+                            "password": "p2",
+                            "minTemp": 6,
+                            "maxTemp": 24,
+                        }
                     ],
                 },
             }
@@ -76,9 +81,7 @@ async def test_ensure_marketplace_repo() -> None:
     hass.data = {"marketplace": manager}
 
     assert await async_ensure_marketplace_repo(hass) is True
-    manager.async_register_repository.assert_awaited_once_with(
-        "FaserF/ha-tado_aa", "integration"
-    )
+    manager.async_register_repository.assert_awaited_once_with("FaserF/ha-tado_aa", "integration")
 
     existing = MagicMock()
     existing.data.full_name = "FaserF/ha-tado_aa"
