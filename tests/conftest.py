@@ -16,6 +16,7 @@ if "homeassistant" not in sys.modules:
             "homeassistant.components.sensor",
             "homeassistant.components.switch",
             "homeassistant.components.button",
+            "homeassistant.components.repairs",
             "homeassistant.config_entries",
             "homeassistant.const",
             "homeassistant.core",
