@@ -62,3 +62,27 @@ async def test_tado_multi_account_migration_and_official_tado() -> None:
             "blueskywolf00@gmail.com",
         }
         assert await stop_legacy_tado_addon(session, data.slug) is True
+
+
+@pytest.mark.asyncio
+async def test_ensure_marketplace_repo() -> None:
+    """Test automatic Marketplace repository registration."""
+    from custom_components.tado_aa import async_ensure_marketplace_repo
+
+    manager = MagicMock()
+    manager.repositories = {}
+    manager.async_register_repository = AsyncMock()
+    hass = MagicMock()
+    hass.data = {"marketplace": manager}
+
+    assert await async_ensure_marketplace_repo(hass) is True
+    manager.async_register_repository.assert_awaited_once_with(
+        "FaserF/ha-tado_aa", "integration"
+    )
+
+    existing = MagicMock()
+    existing.data.full_name = "FaserF/ha-tado_aa"
+    manager.repositories = {"123": existing}
+    manager.async_register_repository.reset_mock()
+    assert await async_ensure_marketplace_repo(hass) is True
+    manager.async_register_repository.assert_not_awaited()
