@@ -17,25 +17,44 @@ _MARKETPLACE_CHECKED_KEY = f"{DOMAIN}_marketplace_checked"
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH, Platform.BUTTON]
 
 
+def _iter_marketplace_repos(repos: object) -> list[object]:
+    """Return repository objects from dict or MarketplaceRepositories manager."""
+    if isinstance(repos, dict):
+        return list(repos.values())
+    list_all = getattr(repos, "list_all", None)
+    if callable(list_all):
+        return list(list_all() or [])
+    if isinstance(list_all, (list, tuple, set)):
+        return list(list_all)
+    return []
+
+
 async def async_ensure_marketplace_repo(
     hass: HomeAssistant, repo_full_name: str = "FaserF/ha-tado_aa"
 ) -> bool:
     """Ensure the repository is registered in Home Assistant Marketplace (fka HACS)."""
+    registered = False
     for domain in ("marketplace", "hacs"):
         manager = hass.data.get(domain)
         if manager is None:
             continue
-        repos = getattr(manager, "repositories", None)
-        if isinstance(repos, dict):
-            for repo_obj in repos.values():
-                full_name = getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
-                if full_name.lower() == repo_full_name.lower():
-                    return True
+        domain_registered = False
+        for repo_obj in _iter_marketplace_repos(getattr(manager, "repositories", None)):
+            full_name = getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
+            if full_name.lower() == repo_full_name.lower():
+                domain_registered = True
+                registered = True
+                break
+        if domain_registered:
+            continue
         register_fn = getattr(manager, "async_register_repository", None)
         if callable(register_fn):
             try:
                 await register_fn(repo_full_name, "integration")
-                return True
+                registered = True
+                write_fn = getattr(getattr(manager, "data", None), "async_write", None)
+                if callable(write_fn):
+                    await write_fn()
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug(
                     "Could not register %s in %s: %s",
@@ -43,7 +62,7 @@ async def async_ensure_marketplace_repo(
                     domain,
                     err,
                 )
-    return False
+    return registered
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -57,8 +76,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
         hass.data[_MARKETPLACE_CHECKED_KEY] = True
         hass.async_create_task(async_ensure_marketplace_repo(hass))
+        hass.async_create_task(_async_cleanup_legacy_tado_addon(hass))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
+
+
+async def _async_cleanup_legacy_tado_addon(hass: HomeAssistant) -> None:
+    """Uninstall any leftover deprecated tado_aa add-on once integrated."""
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+    from .migration import LEGACY_TADO_SLUGS, stop_legacy_tado_addon
+
+    session = async_get_clientsession(hass)
+    for slug in LEGACY_TADO_SLUGS:
+        await stop_legacy_tado_addon(session, slug, uninstall=True)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:

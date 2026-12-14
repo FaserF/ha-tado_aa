@@ -169,18 +169,40 @@ async def detect_legacy_tado_addon(
     return result
 
 
-async def stop_legacy_tado_addon(session: aiohttp.ClientSession, slug: str) -> bool:
-    """Stop legacy tado_aa add-on via Supervisor API."""
+async def stop_legacy_tado_addon(
+    session: aiohttp.ClientSession, slug: str, *, uninstall: bool = True
+) -> bool:
+    """Stop and optionally uninstall legacy tado_aa add-on via Supervisor API."""
     headers = _supervisor_headers()
     if not headers or not slug:
         return False
     try:
-        async with session.post(
-            f"{SUPERVISOR_URL}/addons/{slug}/stop",
+        async with session.get(
+            f"{SUPERVISOR_URL}/addons/{slug}/info",
             headers=headers,
-            timeout=aiohttp.ClientTimeout(total=15),
-        ) as resp:
-            return resp.status == 200
+            timeout=aiohttp.ClientTimeout(total=8),
+        ) as info_resp:
+            if info_resp.status != 200:
+                return False
+            info = (await info_resp.json()).get("data") or {}
+            if not info.get("version"):
+                return False
+            if info.get("state") == "started":
+                async with session.post(
+                    f"{SUPERVISOR_URL}/addons/{slug}/stop",
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=15),
+                ) as stop_resp:
+                    if stop_resp.status != 200:
+                        return False
+            if uninstall:
+                async with session.post(
+                    f"{SUPERVISOR_URL}/addons/{slug}/uninstall",
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=30),
+                ) as uninst_resp:
+                    return uninst_resp.status == 200
+            return True
     except aiohttp.ClientError as err:
-        _LOGGER.warning("Failed to stop %s: %s", slug, err)
+        _LOGGER.warning("Failed to stop/uninstall %s: %s", slug, err)
     return False
