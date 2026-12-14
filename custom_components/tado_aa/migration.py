@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import aiohttp
@@ -86,6 +88,27 @@ async def detect_legacy_tado_addon(
 
     headers = _supervisor_headers()
     if not headers:
+        # Fallback: check staged /config/.migrated_addons/tado_aa/options.json
+        staged = Path("/config/.migrated_addons/tado_aa/options.json")
+        if staged.is_file():
+            try:
+                opts = json.loads(staged.read_text(encoding="utf-8"))
+                u = str(opts.get("username", "")).strip()
+                p = str(opts.get("password", "")).strip()
+                if u and u.lower() not in seen_users:
+                    seen_users.add(u.lower())
+                    result.accounts.append(TadoAccountConfig(username=u, password=p))
+                for acct in opts.get("accounts") or []:
+                    if isinstance(acct, dict) and acct.get("username"):
+                        au = str(acct["username"]).strip()
+                        if au.lower() not in seen_users:
+                            seen_users.add(au.lower())
+                            result.accounts.append(TadoAccountConfig(username=au, password=str(acct.get("password", ""))))
+                if result.accounts:
+                    result.found = True
+                    result.slug = "tado_aa"
+            except (OSError, ValueError, TypeError):
+                pass
         return result
 
     for slug in LEGACY_ADDON_SLUGS:
