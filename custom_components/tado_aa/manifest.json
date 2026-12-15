@@ -5,10 +5,16 @@
     "hassio",
     "repairs"
   ],
+  "categories": [
+    "climate.thermostats_heating"
+  ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "dependencies": [],
   "documentation": "https://github.com/FaserF/ha-tado_aa",
   "hassio": [
