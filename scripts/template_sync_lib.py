@@ -554,9 +554,7 @@ def build_dynamic_pr_summary(changes: SyncChangeSet) -> tuple[str, str]:
                 else ""
             )
             note_info = f" — {item.note}" if item.note else ""
-            lines.append(
-                f"- **{item.action.capitalize()}** `{item.name}`{ver_info}{note_info}"
-            )
+            lines.append(f"- **{item.action.capitalize()}** `{item.name}`{ver_info}{note_info}")
         lines.append("")
 
     lines.append(
@@ -568,8 +566,19 @@ def build_dynamic_pr_summary(changes: SyncChangeSet) -> tuple[str, str]:
 def ensure_renovate_v1_rule(clone_path: Path, changes: SyncChangeSet) -> None:
     """Ensure existing renovate.json keeps FaserF/repo-template on major tag v1."""
     v1_rules = [
-        {"description": "Never pin digests for FaserF/repo-template; keep on floating v1", "matchManagers": ["github-actions"], "matchPackageNames": [r"/^FaserF\/repo-template/"], "pinDigests": False},
-        {"description": "Only allow major updates for FaserF/repo-template (stay on v1)", "matchManagers": ["github-actions"], "matchPackageNames": [r"/^FaserF\/repo-template/"], "matchUpdateTypes": ["minor", "patch", "pin", "digest"], "enabled": False},
+        {
+            "description": "Never pin digests for FaserF/repo-template; keep on floating v1",
+            "matchManagers": ["github-actions"],
+            "matchPackageNames": [r"/^FaserF\/repo-template/"],
+            "pinDigests": False,
+        },
+        {
+            "description": "Only allow major updates for FaserF/repo-template (stay on v1)",
+            "matchManagers": ["github-actions"],
+            "matchPackageNames": [r"/^FaserF\/repo-template/"],
+            "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+            "enabled": False,
+        },
     ]
     for rel in (".github/renovate.json", "renovate.json"):
         rpath = clone_path / rel
@@ -581,8 +590,16 @@ def ensure_renovate_v1_rule(clone_path: Path, changes: SyncChangeSet) -> None:
             continue
         if not isinstance(cfg, dict) or not isinstance(cfg.setdefault("packageRules", []), list):
             continue
-        if any("repo-template" in str(r.get("matchPackageNames", "")) for r in cfg["packageRules"] if isinstance(r, dict)):
+        if any(
+            "repo-template" in str(r.get("matchPackageNames", ""))
+            for r in cfg["packageRules"]
+            if isinstance(r, dict)
+        ):
             continue
         cfg["packageRules"].extend(v1_rules)
         rpath.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
-        changes.configs.append(ChangeEntry(name=rel, action="updated", note="Pin FaserF/repo-template to major v1 in Renovate"))
+        changes.configs.append(
+            ChangeEntry(
+                name=rel, action="updated", note="Pin FaserF/repo-template to major v1 in Renovate"
+            )
+        )

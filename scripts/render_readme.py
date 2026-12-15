@@ -69,9 +69,7 @@ def _build_badges(
     return badges
 
 
-def _build_installation(
-    repo_slug: str, repo_name: str, repo_type: str, domain: str
-) -> str:
+def _build_installation(repo_slug: str, repo_name: str, repo_type: str, domain: str) -> str:
     if repo_type == "ha-integration":
         return (
             "<!-- ha-marketplace:exclude-start -->\n"
@@ -96,11 +94,7 @@ def render_readme(repo_root: Path) -> str:
     """Render standardized README.md content from repository configuration."""
     cfg = _load_hermes_config(repo_root)
     readme_cfg = cfg.get("readme", {}) if isinstance(cfg.get("readme"), dict) else {}
-    ha_cfg = (
-        cfg.get("ha_integration", {})
-        if isinstance(cfg.get("ha_integration"), dict)
-        else {}
-    )
+    ha_cfg = cfg.get("ha_integration", {}) if isinstance(cfg.get("ha_integration"), dict) else {}
 
     repo_name = str(readme_cfg.get("repo_name") or repo_root.resolve().name)
     repo_slug = str(readme_cfg.get("repo_slug") or f"FaserF/{repo_name}")
@@ -130,9 +124,7 @@ def render_readme(repo_root: Path) -> str:
     if tagline:
         parts.append(tagline)
 
-    custom_file = str(
-        readme_cfg.get("custom_sections_file") or ".github/readme-sections.md"
-    )
+    custom_file = str(readme_cfg.get("custom_sections_file") or ".github/readme-sections.md")
     custom_path = repo_root / custom_file
     custom_body = ""
     if custom_path.is_file():
@@ -142,9 +134,7 @@ def render_readme(repo_root: Path) -> str:
 
     if custom_body:
         parts.append(
-            "<!-- readme:custom-start -->\n"
-            + custom_body
-            + "\n<!-- readme:custom-end -->"
+            "<!-- readme:custom-start -->\n" + custom_body + "\n<!-- readme:custom-end -->"
         )
 
     parts.append(_build_installation(repo_slug, repo_name, repo_type, domain))
@@ -191,9 +181,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Exit 1 if README.md differs from rendered output",
     )
-    parser.add_argument(
-        "--write", action="store_true", help="Write rendered output to README.md"
-    )
+    parser.add_argument("--write", action="store_true", help="Write rendered output to README.md")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
@@ -203,9 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         if not is_readme_managed(root):
             return 0
-        current = (
-            readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
-        )
+        current = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
         if current != rendered:
             print(
                 "README.md is out of sync with .github/hermes-repo.yml; run scripts/render_readme.py --write",

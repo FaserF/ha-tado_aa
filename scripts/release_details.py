@@ -71,9 +71,7 @@ def is_tag_prerelease(tag: str, channel: str, override_flag: str) -> bool:
     if channel in ("rc", "beta", "nightly", "dev"):
         return True
     return bool(
-        re.search(
-            r"(?:\d(?:b|a|rc)\d*$|-(?:beta|alpha|rc|dev|nightly))", tag, re.IGNORECASE
-        )
+        re.search(r"(?:\d(?:b|a|rc)\d*$|-(?:beta|alpha|rc|dev|nightly))", tag, re.IGNORECASE)
     )
 
 
@@ -128,9 +126,7 @@ def choose_changelog_base(
         same_betas = [
             t
             for t in older_tags
-            if re.match(
-                rf"^v?{re.escape(base_ver)}(?:b|-beta\.?)\d+$", t, re.IGNORECASE
-            )
+            if re.match(rf"^v?{re.escape(base_ver)}(?:b|-beta\.?)\d+$", t, re.IGNORECASE)
         ]
         if same_betas:
             return same_betas[0], f"since previous beta (`{same_betas[0]}`)"
@@ -151,9 +147,7 @@ def build_impact_banner(
     changed = [
         f
         for f in run_git(
-            ["diff", "--name-only", changelog_from, target_ref]
-            if changelog_from
-            else ["ls-files"]
+            ["diff", "--name-only", changelog_from, target_ref] if changelog_from else ["ls-files"]
         ).splitlines()
         if f.strip()
     ]
@@ -164,18 +158,14 @@ def build_impact_banner(
         if f.startswith(("custom_components/", "app/", "src/", "crates/"))
         and "/translations/" not in f
     )
-    trans_cnt = sum(
-        1 for f in changed if "/translations/" in f or f.endswith("strings.json")
-    )
+    trans_cnt = sum(1 for f in changed if "/translations/" in f or f.endswith("strings.json"))
     test_cnt = sum(1 for f in changed if f.startswith("tests/"))
     ci_cnt = sum(1 for f in changed if f.startswith((".github/", "scripts/")))
     docs_cnt = sum(1 for f in changed if f.startswith("docs/") or f.endswith(".md"))
 
     log_msgs = run_git(["log", "--format=%B", diff_range])
     breaking_cnt = len(
-        re.findall(
-            r"\bBREAKING CHANGE\b|\bBREAKING:\b|^[a-zA-Z]+!:", log_msgs, re.MULTILINE
-        )
+        re.findall(r"\bBREAKING CHANGE\b|\bBREAKING:\b|^[a-zA-Z]+!:", log_msgs, re.MULTILINE)
     )
 
     severity, alert_type, preamble = (
@@ -198,9 +188,7 @@ def build_impact_banner(
     elif channel == "rc":
         preamble = f"ℹ️ **Release Candidate (`rc`) build** for final verification.  \n> {preamble}"
     elif channel != "stable":
-        preamble = (
-            f"ℹ️ **Pre-release `{channel}` build** intended for testing.  \n> {preamble}"
-        )
+        preamble = f"ℹ️ **Pre-release `{channel}` build** intended for testing.  \n> {preamble}"
 
     areas = []
     for icon, label, cnt in (
@@ -243,9 +231,7 @@ def update_changelog_file(
         custom_note=custom_note,
     )
 
-    existing = (
-        cl_path.read_text(encoding="utf-8") if cl_path.is_file() else "# Changelog\n\n"
-    )
+    existing = cl_path.read_text(encoding="utf-8") if cl_path.is_file() else "# Changelog\n\n"
     ver_pat = re.compile(
         rf"^## {re.escape(version)}(?:\s+\([^)]*\))?\n.*?(?=\n## |\Z)",
         re.MULTILINE | re.DOTALL,
@@ -285,9 +271,7 @@ def main() -> int:
         version = explicit_tag.lstrip("vV")
         tag = explicit_tag if explicit_tag.startswith("v") else f"v{explicit_tag}"
     elif re_release:
-        version = (
-            version_override.lstrip("vV") if version_override else get_current_version()
-        )
+        version = version_override.lstrip("vV") if version_override else get_current_version()
         tag = f"v{version}"
     else:
         version = calculate_version(channel, bump_level, override=version_override)
@@ -296,11 +280,7 @@ def main() -> int:
     is_pre = is_tag_prerelease(tag, channel, pre_flag)
     is_hotfix = is_hotfix_version(version) or bump_level == "hotfix"
     all_tags = sorted(
-        {
-            t.strip()
-            for t in run_git(["tag", "-l"]).splitlines()
-            if TAG_RE.match(t.strip())
-        },
+        {t.strip() for t in run_git(["tag", "-l"]).splitlines() if TAG_RE.match(t.strip())},
         key=_version_sort_key,
         reverse=True,
     )
@@ -325,15 +305,13 @@ def main() -> int:
     ).strip()
 
     rel_cfg = _read_hermes_release_config()
-    want_cl_file = os.environ.get(
-        "UPDATE_CHANGELOG_FILE", ""
-    ).lower() == "true" or bool(rel_cfg.get("changelog_file"))
+    want_cl_file = os.environ.get("UPDATE_CHANGELOG_FILE", "").lower() == "true" or bool(
+        rel_cfg.get("changelog_file")
+    )
     if want_cl_file and not re_release:
         update_changelog_file(version, from_tag, target_ref, repo, custom_msg)
 
-    banner, commit_count = build_impact_banner(
-        from_tag, channel, target_ref, is_hotfix=is_hotfix
-    )
+    banner, commit_count = build_impact_banner(from_tag, channel, target_ref, is_hotfix=is_hotfix)
     title_name = detect_project_title(repo)
     badge = {
         "stable": "![Stable](https://img.shields.io/badge/channel-stable-brightgreen?style=flat-square)",
@@ -344,9 +322,7 @@ def main() -> int:
         "![Nightly](https://img.shields.io/badge/channel-nightly-blue?style=flat-square)",
     )
     if is_hotfix:
-        badge += (
-            " ![Hotfix](https://img.shields.io/badge/type-hotfix-red?style=flat-square)"
-        )
+        badge += " ![Hotfix](https://img.shields.io/badge/type-hotfix-red?style=flat-square)"
 
     released_at = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
     parts = [f"# {title_name} {tag}  {badge}", ""]

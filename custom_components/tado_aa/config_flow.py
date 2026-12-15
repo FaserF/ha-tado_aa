@@ -26,14 +26,15 @@ from .const import (
 from .migration import detect_legacy_tado_addon, stop_legacy_tado_addon
 
 
-def _check_tado_mfa_sync(
-    username: str, password: str, token_file: str
-) -> tuple[str, str]:
+def _check_tado_mfa_sync(username: str, password: str, token_file: str) -> tuple[str, str]:
     """Initialize PyTado and check if Email/Device MFA verification is required."""
     from PyTado.interface import Tado
 
     client = Tado(username=username, password=password, token_file_path=token_file)
-    if hasattr(client, "device_activation_status") and client.device_activation_status() == "PENDING":
+    if (
+        hasattr(client, "device_activation_status")
+        and client.device_activation_status() == "PENDING"
+    ):
         res = client.device_verification_url()
         url = f"{res[0]}?user_code={res[1]}" if isinstance(res, tuple) else str(res)
         return "PENDING", url
@@ -61,9 +62,7 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
         self._mfa_queue: list[dict[str, Any]] = []
         self._mfa_url: str = ""
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle initial setup with automatic add-on & official Tado detection."""
         session = async_get_clientsession(self.hass)
         addon = await detect_legacy_tado_addon(session, self.hass)
@@ -113,8 +112,12 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(CONF_USERNAME, default=first.username if first else ""): str,
                 vol.Required(CONF_PASSWORD, default=first.password if first else ""): str,
-                vol.Required(CONF_MIN_TEMP, default=first.min_temp if first else DEFAULT_MIN_TEMP): int,
-                vol.Required(CONF_MAX_TEMP, default=first.max_temp if first else DEFAULT_MAX_TEMP): int,
+                vol.Required(
+                    CONF_MIN_TEMP, default=first.min_temp if first else DEFAULT_MIN_TEMP
+                ): int,
+                vol.Required(
+                    CONF_MAX_TEMP, default=first.max_temp if first else DEFAULT_MAX_TEMP
+                ): int,
                 vol.Required(CONF_ENABLE_TEMP_LIMIT, default=True): bool,
                 vol.Required(CONF_CHECK_INTERVAL, default=DEFAULT_CHECK_INTERVAL): int,
                 vol.Required(CONF_AUTO_ASSIST_ENABLED, default=True): bool,
@@ -156,9 +159,7 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
             data=self._pending_data,
         )
 
-    async def async_step_mfa(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_mfa(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle Email/Device 2FA verification for the current Tado account."""
         acct = self._mfa_queue[0]
         errors: dict[str, str] = {}
@@ -186,9 +187,7 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
             },
         )
 
-    async def async_step_hassio(
-        self, discovery_info: Any
-    ) -> ConfigFlowResult:
+    async def async_step_hassio(self, discovery_info: Any) -> ConfigFlowResult:
         """Handle Supervisor add-on discovery for automatic zero-touch migration."""
         session = async_get_clientsession(self.hass)
         addon = await detect_legacy_tado_addon(session, self.hass)
@@ -235,21 +234,32 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
 class TadoAAOptionsFlow(OptionsFlow):
     """Handle Tado Auto-Assist options."""
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage Tado Auto-Assist options."""
         current = {**self.config_entry.data, **self.config_entry.options}
         if user_input is not None:
-            return self.async_create_entry(title="", data={**self.config_entry.options, **user_input})
+            return self.async_create_entry(
+                title="", data={**self.config_entry.options, **user_input}
+            )
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_MIN_TEMP, default=current.get(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)): int,
-                vol.Required(CONF_MAX_TEMP, default=current.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)): int,
-                vol.Required(CONF_ENABLE_TEMP_LIMIT, default=current.get(CONF_ENABLE_TEMP_LIMIT, True)): bool,
-                vol.Required(CONF_CHECK_INTERVAL, default=current.get(CONF_CHECK_INTERVAL, DEFAULT_CHECK_INTERVAL)): int,
-                vol.Required(CONF_AUTO_ASSIST_ENABLED, default=current.get(CONF_AUTO_ASSIST_ENABLED, True)): bool,
+                vol.Required(
+                    CONF_MIN_TEMP, default=current.get(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)
+                ): int,
+                vol.Required(
+                    CONF_MAX_TEMP, default=current.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)
+                ): int,
+                vol.Required(
+                    CONF_ENABLE_TEMP_LIMIT, default=current.get(CONF_ENABLE_TEMP_LIMIT, True)
+                ): bool,
+                vol.Required(
+                    CONF_CHECK_INTERVAL,
+                    default=current.get(CONF_CHECK_INTERVAL, DEFAULT_CHECK_INTERVAL),
+                ): int,
+                vol.Required(
+                    CONF_AUTO_ASSIST_ENABLED, default=current.get(CONF_AUTO_ASSIST_ENABLED, True)
+                ): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

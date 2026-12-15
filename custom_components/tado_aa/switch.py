@@ -22,8 +22,12 @@ async def async_setup_entry(
     coordinator: TadoAACoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         [
-            TadoAASwitch(coordinator, CONF_AUTO_ASSIST_ENABLED, "auto_assist", "mdi:home-automation"),
-            TadoAASwitch(coordinator, CONF_ENABLE_TEMP_LIMIT, "temp_limit", "mdi:thermometer-alert"),
+            TadoAASwitch(
+                coordinator, CONF_AUTO_ASSIST_ENABLED, "auto_assist", "mdi:home-automation"
+            ),
+            TadoAASwitch(
+                coordinator, CONF_ENABLE_TEMP_LIMIT, "temp_limit", "mdi:thermometer-alert"
+            ),
         ]
     )
 

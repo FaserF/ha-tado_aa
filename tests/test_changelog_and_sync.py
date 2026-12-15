@@ -102,10 +102,7 @@ class ChangelogAndSyncTests(unittest.TestCase):
         self.assertNotIn("significant changes", file_md)
 
         single_md = gc.render_changelog(
-            {
-                k: ([buckets["feat"][0]] if k == "feat" else [])
-                for k in gc.CATEGORY_ORDER
-            },
+            {k: ([buckets["feat"][0]] if k == "feat" else []) for k in gc.CATEGORY_ORDER},
             authors,
             repo="FaserF/hassio-addons",
             from_tag="v0.1.3",
@@ -126,28 +123,18 @@ class ChangelogAndSyncTests(unittest.TestCase):
             orig = Path.cwd()
             try:
                 os.chdir(tmp_path)
-                ok_hf, msg_hf = rs.dispatch_counterpart_sync(
-                    version="2.1.10.1", dry_run=True
-                )
+                ok_hf, msg_hf = rs.dispatch_counterpart_sync(version="2.1.10.1", dry_run=True)
                 self.assertFalse(ok_hf)
                 self.assertIn("hotfix", msg_hf)
 
-                with mock.patch.object(
-                    rs, "fetch_counterpart_version", return_value="2.1.10"
-                ):
-                    ok_sync, msg_sync = rs.dispatch_counterpart_sync(
-                        version="2.1.11", dry_run=True
-                    )
+                with mock.patch.object(rs, "fetch_counterpart_version", return_value="2.1.10"):
+                    ok_sync, msg_sync = rs.dispatch_counterpart_sync(version="2.1.11", dry_run=True)
                     self.assertTrue(ok_sync)
                     self.assertIn("orchestrator-release.yaml", msg_sync)
                     self.assertIn("sync_counterpart=false", msg_sync)
 
-                with mock.patch.object(
-                    rs, "fetch_counterpart_version", return_value="2.1.11.1"
-                ):
-                    ok_skip, msg_skip = rs.dispatch_counterpart_sync(
-                        version="2.1.11", dry_run=True
-                    )
+                with mock.patch.object(rs, "fetch_counterpart_version", return_value="2.1.11.1"):
+                    ok_skip, msg_skip = rs.dispatch_counterpart_sync(version="2.1.11", dry_run=True)
                     self.assertFalse(ok_skip)
                     self.assertIn("already at 2.1.11.1", msg_skip)
 
@@ -163,9 +150,7 @@ class ChangelogAndSyncTests(unittest.TestCase):
                     encoding="utf-8",
                 )
                 with mock.patch.object(rs, "fetch_counterpart_version") as m_fetch:
-                    ok_bump, msg_bump = rs.dispatch_counterpart_sync(
-                        version="0.1.0", dry_run=True
-                    )
+                    ok_bump, msg_bump = rs.dispatch_counterpart_sync(version="0.1.0", dry_run=True)
                     m_fetch.assert_not_called()
                     self.assertTrue(ok_bump)
                     self.assertIn("orchestrator-release.yaml", msg_bump)
@@ -177,9 +162,9 @@ class ChangelogAndSyncTests(unittest.TestCase):
                 os.chdir(orig)
 
     def test_reusable_release_has_cross_repo_sync_token_steps(self) -> None:
-        wf_txt = (
-            REPO_ROOT / ".github" / "workflows" / "reusable-release.yml"
-        ).read_text(encoding="utf-8")
+        wf_txt = (REPO_ROOT / ".github" / "workflows" / "reusable-release.yml").read_text(
+            encoding="utf-8"
+        )
         self.assertIn("id: sync-target", wf_txt)
         self.assertIn("id: sync-token", wf_txt)
         self.assertIn("owner: ${{ steps.sync-target.outputs.owner }}", wf_txt)
@@ -199,18 +184,12 @@ class ChangelogAndSyncTests(unittest.TestCase):
                 json.dumps({"scripts": {"version_manager.py": "1.0.0"}}),
                 encoding="utf-8",
             )
-            changes = fts.apply_sync_to_clone(
-                clone, "FaserF/ha-whatsapp", template_dir=REPO_ROOT
-            )
+            changes = fts.apply_sync_to_clone(clone, "FaserF/ha-whatsapp", template_dir=REPO_ROOT)
             self.assertTrue(changes.has_changes())
             title, body = tlib.build_dynamic_pr_summary(changes)
             self.assertIn("chore(ci): sync repo-template", title)
-            self.assertIn(
-                f"`release.yml` | updated | `v1.0.24` | `{tlib.TEMPLATE_VERSION}`", body
-            )
-            self.assertIn(
-                "`version_manager.py` | centralized | `1.0.0` | `2.1.0`", body
-            )
+            self.assertIn(f"`release.yml` | updated | `v1.0.24` | `{tlib.TEMPLATE_VERSION}`", body)
+            self.assertIn("`version_manager.py` | centralized | `1.0.0` | `2.1.0`", body)
             self.assertIn("`release_sync.py` | centralized | `—` | `1.1.1`", body)
             caller_rel = tlib.get_caller_workflow_release()
             self.assertIn(
@@ -218,16 +197,10 @@ class ChangelogAndSyncTests(unittest.TestCase):
                 caller_rel,
             )
             self.assertNotIn("&& inputs.sync_counterpart != false || true", caller_rel)
-            hermes_txt = (clone / ".github" / "hermes-repo.yml").read_text(
-                encoding="utf-8"
-            )
+            hermes_txt = (clone / ".github" / "hermes-repo.yml").read_text(encoding="utf-8")
             self.assertIn("counterpart_app: whatsapp", hermes_txt)
-            self.assertTrue(
-                (clone / ".github" / "workflows" / "dev-bump.yml").is_file()
-            )
-            self.assertTrue(
-                (clone / ".github" / "workflows" / "scheduled-beta.yml").is_file()
-            )
+            self.assertTrue((clone / ".github" / "workflows" / "dev-bump.yml").is_file())
+            self.assertTrue((clone / ".github" / "workflows" / "scheduled-beta.yml").is_file())
 
     def test_smart_beta_cooldown_and_signal_filters(self) -> None:
         import datetime

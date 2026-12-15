@@ -154,15 +154,9 @@ def run_cmd(cmd: list[str], timeout: int = 120) -> tuple[int, str, str]:
     return res.returncode, res.stdout.strip(), res.stderr.strip()
 
 
-def gh_api(
-    path: str, token: str, method: str = "GET", body: dict[str, Any] | None = None
-) -> Any:
+def gh_api(path: str, token: str, method: str = "GET", body: dict[str, Any] | None = None) -> Any:
     """Call GitHub REST API cleanly."""
-    url = (
-        path
-        if path.startswith("https://")
-        else f"https://api.github.com/{path.lstrip('/')}"
-    )
+    url = path if path.startswith("https://") else f"https://api.github.com/{path.lstrip('/')}"
     headers = {
         "Accept": "application/vnd.github.v3+json",
         "User-Agent": "FaserF-OpenHands-Resolver",
@@ -188,12 +182,8 @@ def safe_repo_path(rel_path: str, for_write: bool = False) -> Path:
     rel_posix = target.relative_to(REPO_ROOT).as_posix().lower()
     if lower == ".env" or lower.startswith(".env.") or lower.endswith((".pem", ".key")):
         raise ValueError(f"Access to sensitive file denied: {rel_path}")
-    if for_write and rel_posix.startswith(
-        (".github/workflows/", ".github/actions/", ".git/")
-    ):
-        raise ValueError(
-            f"Modification of protected workflow/git path denied: {rel_path}"
-        )
+    if for_write and rel_posix.startswith((".github/workflows/", ".github/actions/", ".git/")):
+        raise ValueError(f"Modification of protected workflow/git path denied: {rel_path}")
     return target
 
 
@@ -263,11 +253,7 @@ def exec_tool(name: str, args: dict[str, Any]) -> str:
 
 def gh_api_text(path: str, token: str) -> str:
     """Fetch plain-text response (e.g. job logs) from GitHub REST API."""
-    url = (
-        path
-        if path.startswith("https://")
-        else f"https://api.github.com/{path.lstrip('/')}"
-    )
+    url = path if path.startswith("https://") else f"https://api.github.com/{path.lstrip('/')}"
     headers = {
         "Accept": "application/vnd.github.v3+json",
         "User-Agent": "FaserF-OpenHands-Resolver",
@@ -293,16 +279,12 @@ def fetch_failed_run_logs(repo: str, failed_run_id: str, token: str) -> str:
         return ""
     try:
         jobs_data = gh_api(f"repos/{repo}/actions/runs/{failed_run_id}/jobs", token) or {}
-        failed_jobs = [
-            j for j in (jobs_data.get("jobs") or []) if j.get("conclusion") == "failure"
-        ]
+        failed_jobs = [j for j in (jobs_data.get("jobs") or []) if j.get("conclusion") == "failure"]
         snippets: list[str] = []
         for job in failed_jobs[:3]:
             job_name = job.get("name") or f"job-{job.get('id')}"
             failed_steps = [
-                s.get("name")
-                for s in (job.get("steps") or [])
-                if s.get("conclusion") == "failure"
+                s.get("name") for s in (job.get("steps") or []) if s.get("conclusion") == "failure"
             ]
             header = f"Job: {job_name} (failed steps: {', '.join(failed_steps) or 'unknown'})"
             log_tail = ""
@@ -315,7 +297,14 @@ def fetch_failed_run_logs(repo: str, failed_run_id: str, token: str) -> str:
                         for ln in lines
                         if any(
                             k in ln.lower()
-                            for k in ("##[error]", "##[warning]", "error ", "warning:", "failed", "exit code")
+                            for k in (
+                                "##[error]",
+                                "##[warning]",
+                                "error ",
+                                "warning:",
+                                "failed",
+                                "exit code",
+                            )
                         )
                     ]
                     chosen = important[-25:] if important else lines[-40:]

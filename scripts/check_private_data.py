@@ -91,9 +91,7 @@ def _added_lines(diff: str) -> list[AddedLine]:
 def _load_private_patterns() -> tuple[re.Pattern[str], ...]:
     raw: list[str] = []
     if Path(".private-data-patterns").is_file():
-        raw.extend(
-            Path(".private-data-patterns").read_text(encoding="utf-8").splitlines()
-        )
+        raw.extend(Path(".private-data-patterns").read_text(encoding="utf-8").splitlines())
     raw.extend(os.environ.get("PRIVATE_DATA_PATTERNS", "").splitlines())
     return tuple(
         re.compile(p.strip(), re.IGNORECASE)
@@ -110,9 +108,7 @@ def find_violations(
     patterns = tuple(private_patterns)
     for line in lines:
         lower = line.text.lower()
-        is_example = any(
-            w in lower for w in ("example", "placeholder", "dummy", "mock", "test_")
-        )
+        is_example = any(w in lower for w in ("example", "placeholder", "dummy", "mock", "test_"))
         for value in IPV4_RE.findall(line.text):
             if value in SAFE_EXAMPLE_IPS or is_example:
                 continue
@@ -123,18 +119,12 @@ def find_violations(
             if any(addr in net for net in PRIVATE_IPV4_NETWORKS):
                 violations.add(Violation(line.path, line.line_number, "private IPv4"))
         for value in MAC_RE.findall(line.text):
-            if not is_example and not any(
-                pat.fullmatch(value) for pat in SYNTHETIC_MAC_RES
-            ):
+            if not is_example and not any(pat.fullmatch(value) for pat in SYNTHETIC_MAC_RES):
                 violations.add(Violation(line.path, line.line_number, "MAC address"))
         if any(pat.search(line.text) for pat in SECRET_RES) and not is_example:
-            violations.add(
-                Violation(line.path, line.line_number, "credential-like value")
-            )
+            violations.add(Violation(line.path, line.line_number, "credential-like value"))
         if any(pat.search(line.text) for pat in patterns):
-            violations.add(
-                Violation(line.path, line.line_number, "installation denylist")
-            )
+            violations.add(Violation(line.path, line.line_number, "installation denylist"))
     return sorted(violations, key=lambda v: (v.path, v.line_number, v.category))
 
 

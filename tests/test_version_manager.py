@@ -35,9 +35,7 @@ class VersionChannelTests(unittest.TestCase):
 
     def test_calculate_version_semver_calver_and_hotfix(self) -> None:
         now = datetime.datetime(2026, 12, 1, tzinfo=datetime.UTC)
-        self.assertEqual(
-            vm.calculate_version("stable", "minor", curr="2.1.10", now=now), "2.2.0"
-        )
+        self.assertEqual(vm.calculate_version("stable", "minor", curr="2.1.10", now=now), "2.2.0")
         self.assertEqual(
             vm.calculate_version("stable", "hotfix", curr="2.1.10", now=now), "2.1.10.1"
         )
@@ -60,9 +58,7 @@ class VersionChannelTests(unittest.TestCase):
             vm.calculate_version("beta", "patch", curr="0.2.0-beta.3", now=now),
             "0.2.0-beta.4",
         )
-        self.assertEqual(
-            vm.calculate_version("rc", "minor", curr="2.1.10", now=now), "2.2.0-rc.0"
-        )
+        self.assertEqual(vm.calculate_version("rc", "minor", curr="2.1.10", now=now), "2.2.0-rc.0")
         self.assertEqual(
             vm.calculate_version("rc", "patch", curr="2.2.0-rc.0", now=now),
             "2.2.0-rc.1",
@@ -73,9 +69,7 @@ class VersionChannelTests(unittest.TestCase):
         self.assertEqual(
             vm.calculate_version("beta", "patch", curr="2.2.0-dev0", now=now), "2.2.0b0"
         )
-        self.assertEqual(
-            vm.calculate_version("rc", "patch", curr="2.2.0b0", now=now), "2.2.0-rc.0"
-        )
+        self.assertEqual(vm.calculate_version("rc", "patch", curr="2.2.0b0", now=now), "2.2.0-rc.0")
 
     def test_write_version_cargo_and_version_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -94,12 +88,8 @@ class VersionChannelTests(unittest.TestCase):
 
                 os.chdir(tmp_path)
                 vm.write_version("0.2.0-beta.3")
-                self.assertIn(
-                    'version = "0.2.0-beta.3"', cargo.read_text(encoding="utf-8")
-                )
-                self.assertIn(
-                    'tokio = { version = "1.43" }', cargo.read_text(encoding="utf-8")
-                )
+                self.assertIn('version = "0.2.0-beta.3"', cargo.read_text(encoding="utf-8"))
+                self.assertIn('tokio = { version = "1.43" }', cargo.read_text(encoding="utf-8"))
                 self.assertEqual(ver_file.read_text(encoding="utf-8"), "0.2.0-beta.3\n")
             finally:
                 os.chdir(orig_cwd)

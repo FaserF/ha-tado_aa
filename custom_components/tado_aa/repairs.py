@@ -40,9 +40,7 @@ def clear_legacy_addon_issue(hass: HomeAssistant, entry_id: str) -> None:
 class LegacyAddonMigrationFlow(RepairsFlow):
     """Unified fix flow to import legacy tado_aa add-on accounts and stop the add-on."""
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> RepairsFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
         """Confirm migration options (import data & stop legacy add-on)."""
         if user_input is not None:
             entry_id = str((self.data or {}).get("entry_id", ""))

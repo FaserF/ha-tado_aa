@@ -58,7 +58,6 @@
   "issues": {
     "legacy_addon_running": {
       "title": "Legacy add-on ({slug}) is still running",
-      "description": "The deprecated add-on ({slug}) is still running alongside Tado Auto-Assist. Click Fix to import its accounts and stop it automatically.",
       "fix_flow": {
         "step": {
           "init": {

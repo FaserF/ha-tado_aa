@@ -103,7 +103,11 @@ async def detect_legacy_tado_addon(
                         au = str(acct["username"]).strip()
                         if au.lower() not in seen_users:
                             seen_users.add(au.lower())
-                            result.accounts.append(TadoAccountConfig(username=au, password=str(acct.get("password", ""))))
+                            result.accounts.append(
+                                TadoAccountConfig(
+                                    username=au, password=str(acct.get("password", ""))
+                                )
+                            )
                 if result.accounts:
                     result.found = True
                     result.slug = "tado_aa"

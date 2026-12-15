@@ -37,9 +37,7 @@ def _collect_required_permissions(reusable_path: Path) -> dict[str, int]:
     return required
 
 
-def _caller_permissions(
-    caller_data: dict[str, Any], job_data: dict[str, Any]
-) -> dict[str, int]:
+def _caller_permissions(caller_data: dict[str, Any], job_data: dict[str, Any]) -> dict[str, int]:
     granted: dict[str, int] = {}
     for perms_block in (
         caller_data.get("permissions", {}),

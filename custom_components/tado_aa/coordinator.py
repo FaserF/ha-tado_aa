@@ -185,9 +185,7 @@ class TadoAACoordinator(DataUpdateCoordinator[dict[str, Any]]):
         }
 
     def _run_all_sync(self) -> dict[str, Any]:
-        results = [
-            self._run_account_sync(acct, idx) for idx, acct in enumerate(self.accounts)
-        ]
+        results = [self._run_account_sync(acct, idx) for idx, acct in enumerate(self.accounts)]
         presences = [r["presence"] for r in results]
         return {
             "presence": (
