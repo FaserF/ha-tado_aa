@@ -17,10 +17,21 @@
       "mfa": {
         "title": "Tado Email / 2FA Verification",
         "description": "Account: {username}\n\n1. Open {verification_url} and confirm your Tado login (including Email 2FA code if prompted).\n2. Click Submit below once approved."
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
-      "mfa_pending": "Verification not completed yet. Please approve the login link first."
+      "mfa_pending": "Verification not completed yet. Please approve the login link first.",
+      "privacy_required": "Please confirm the data processing notice to continue.",
+      "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
+      "invalid_auth": "Invalid authentication credentials.",
+      "unknown": "Unexpected error occurred."
     },
     "abort": {
       "already_configured": "This Tado account is already configured.",
@@ -43,16 +54,28 @@
   },
   "entity": {
     "sensor": {
-      "presence": { "name": "Home presence" },
-      "open_windows": { "name": "Open windows" },
-      "zones_count": { "name": "Active zones" }
+      "presence": {
+        "name": "Home presence"
+      },
+      "open_windows": {
+        "name": "Open windows"
+      },
+      "zones_count": {
+        "name": "Active zones"
+      }
     },
     "switch": {
-      "auto_assist": { "name": "Auto-Assist" },
-      "temp_limit": { "name": "Temperature limits" }
+      "auto_assist": {
+        "name": "Auto-Assist"
+      },
+      "temp_limit": {
+        "name": "Temperature limits"
+      }
     },
     "button": {
-      "check_now": { "name": "Check now" }
+      "check_now": {
+        "name": "Check now"
+      }
     }
   },
   "issues": {

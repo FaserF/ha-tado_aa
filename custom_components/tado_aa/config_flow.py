@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_AUTO_ASSIST_ENABLED,
     CONF_CHECK_INTERVAL,
@@ -51,7 +52,7 @@ def _complete_tado_mfa_sync(username: str, password: str, token_file: str) -> bo
     return True
 
 
-class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
+class TadoAAConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle config flow for Tado Auto-Assist."""
 
     VERSION = 1
@@ -154,7 +155,7 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._mfa_url = url
                 return await self.async_step_mfa()
             self._mfa_queue.pop(0)
-        return self.async_create_entry(
+        return await self.async_finish_with_privacy(
             title=f"Tado Auto-Assist ({len(self._pending_data.get('accounts', []))} account(s))",
             data=self._pending_data,
         )
@@ -231,7 +232,7 @@ class TadoAAConfigFlow(ConfigFlow, domain=DOMAIN):
         return TadoAAOptionsFlow()
 
 
-class TadoAAOptionsFlow(OptionsFlow):
+class TadoAAOptionsFlow(BaseOptionsFlow):
     """Handle Tado Auto-Assist options."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
