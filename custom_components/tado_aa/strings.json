@@ -36,6 +36,9 @@
     "abort": {
       "already_configured": "This Tado account is already configured.",
       "no_accounts_found": "No Tado accounts found in the legacy add-on."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
