@@ -101,8 +101,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
         hass.data[_MARKETPLACE_CHECKED_KEY] = True
-        hass.async_create_task(async_ensure_marketplace_repo(hass))
-        hass.async_create_task(_async_cleanup_legacy_tado_addon(hass))
+        entry.async_create_background_task(
+            hass, async_ensure_marketplace_repo(hass), f"{DOMAIN}_marketplace_check"
+        )
+        entry.async_create_background_task(
+            hass, _async_cleanup_legacy_tado_addon(hass), f"{DOMAIN}_legacy_addon_cleanup"
+        )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
