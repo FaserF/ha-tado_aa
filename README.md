@@ -2,11 +2,11 @@
 # Tado Auto-Assist
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/repo-template/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/repo-template/actions/workflows/ci.yml)
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/repo-template/latest/tado_aa.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/repo-template/releases)
-[![GitHub Release](https://img.shields.io/github/v/release/FaserF/repo-template?style=flat-square)](https://github.com/FaserF/repo-template/releases)
-[![License](https://img.shields.io/github/license/FaserF/repo-template.svg?style=flat-square)](LICENSE)
-[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/repo-template&category=integration)
+[![CI](https://github.com/FaserF/ha-tado_aa/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-tado_aa/actions/workflows/ci.yml)
+[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tado_aa/latest/tado_aa.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-tado_aa/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-tado_aa?style=flat-square)](https://github.com/FaserF/ha-tado_aa/releases)
+[![License](https://img.shields.io/github/license/FaserF/ha-tado_aa.svg?style=flat-square)](LICENSE)
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-tado_aa&category=integration)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tado_aa)
 [![Documentation](https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square)](https://faserf.github.io/ha-tado_aa/)
 <!-- ha-marketplace:exclude-end -->
@@ -17,7 +17,7 @@ Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofenc
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-tado_aa/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/repo-template/issues) |
+| [📖 Docs](https://faserf.github.io/ha-tado_aa/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-tado_aa/issues) |
 | [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
@@ -68,7 +68,7 @@ Distributed under the [MIT License](LICENSE).
 ### Home Assistant Marketplace (fka HACS) (Recommended)
 
 1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
-2. Search for **repo** (or add `https://github.com/FaserF/repo-template` as a custom repository).
+2. Search for **repo** (or add `https://github.com/FaserF/ha-tado_aa` as a custom repository).
 3. Download the integration and restart Home Assistant.
 4. Add the integration via **Settings → Devices & Services → Add Integration** (`tado_aa`).
 
@@ -99,7 +99,7 @@ Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/repo-template/issues).
+Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-tado_aa/issues).
 
 ## 📄 License
 
