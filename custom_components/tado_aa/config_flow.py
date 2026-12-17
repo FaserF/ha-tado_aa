@@ -24,14 +24,13 @@ from .const import (
     DEFAULT_MIN_TEMP,
     DOMAIN,
 )
+from .coordinator import create_tado_client
 from .migration import detect_legacy_tado_addon, stop_legacy_tado_addon
 
 
 def _check_tado_mfa_sync(username: str, password: str, token_file: str) -> tuple[str, str]:
     """Initialize PyTado and check if Email/Device MFA verification is required."""
-    from PyTado.interface import Tado
-
-    client = Tado(username=username, password=password, token_file_path=token_file)
+    client = create_tado_client(username, password, token_file)
     if (
         hasattr(client, "device_activation_status")
         and client.device_activation_status() == "PENDING"
@@ -44,9 +43,7 @@ def _check_tado_mfa_sync(username: str, password: str, token_file: str) -> tuple
 
 def _complete_tado_mfa_sync(username: str, password: str, token_file: str) -> bool:
     """Complete PyTado OAuth2 device activation after user approves Email/Browser 2FA."""
-    from PyTado.interface import Tado
-
-    client = Tado(username=username, password=password, token_file_path=token_file)
+    client = create_tado_client(username, password, token_file)
     if hasattr(client, "device_activation"):
         client.device_activation()
     return True

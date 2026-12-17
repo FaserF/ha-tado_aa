@@ -30,6 +30,21 @@ from .repairs import clear_legacy_addon_issue, create_legacy_addon_issue
 _LOGGER = logging.getLogger(__name__)
 
 
+def create_tado_client(username: str, password: str, token_file: str) -> Any:
+    """Instantiate PyTado Tado client across PyTado versions."""
+    import inspect
+
+    from PyTado.interface import Tado
+
+    params = inspect.signature(Tado.__init__).parameters
+    kwargs: dict[str, Any] = {"token_file_path": token_file}
+    if "username" in params:
+        kwargs["username"] = username
+    if "password" in params:
+        kwargs["password"] = password
+    return Tado(**kwargs)
+
+
 class TadoAACoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinate Tado geofencing and open-window auto-assist across accounts."""
 
@@ -108,7 +123,6 @@ class TadoAACoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def _run_account_sync(self, acct: dict[str, Any], idx: int) -> dict[str, Any]:
         """Run Tado Auto-Assist for a single account."""
-        from PyTado.interface import Tado
 
         username = str(acct.get(CONF_USERNAME, ""))
         password = str(acct.get(CONF_PASSWORD, ""))
@@ -118,7 +132,7 @@ class TadoAACoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         client = self._clients.get(username)
         if client is None:
-            client = Tado(username=username, password=password, token_file_path=token_file)
+            client = create_tado_client(username, password, token_file)
             self._clients[username] = client
 
         if hasattr(client, "device_activation_status"):
