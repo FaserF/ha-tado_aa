@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
 from .coordinator import TadoAACoordinator
+from .frontend import async_setup_frontend
 
 _LOGGER = logging.getLogger(__name__)
 _MARKETPLACE_CHECKED_KEY = f"{DOMAIN}_marketplace_checked"
@@ -108,6 +109,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             hass, _async_cleanup_legacy_tado_addon(hass), f"{DOMAIN}_legacy_addon_cleanup"
         )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    show_sidebar = bool(entry.options.get('show_in_sidebar', False))
+    entry.async_on_unload(await async_setup_frontend(hass, show_in_sidebar=show_sidebar))
     return True
 
 

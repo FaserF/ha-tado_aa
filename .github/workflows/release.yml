@@ -69,6 +69,7 @@ on:
 permissions:
   contents: write
 
+  packages: write
 jobs:
   release:
     uses: ./.github/workflows/reusable-release.yml

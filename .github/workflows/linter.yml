@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
 
+  packages: read
 jobs:
   lint:
     uses: ./.github/workflows/reusable-linter.yml
