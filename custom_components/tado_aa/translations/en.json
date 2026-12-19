@@ -1,87 +1,101 @@
 {
-    "config":  {
-                   "step":  {
-                                "user":  {
-                                             "title":  "Set up Tado Auto-Assist",
-                                             "description":  "{migration_status}",
-                                             "data":  {
-                                                          "username":  "Tado Email / Username",
-                                                          "password":  "Tado Password",
-                                                          "min_temp":  "Minimum Temperature (Â°C)",
-                                                          "max_temp":  "Maximum Temperature (Â°C)",
-                                                          "enable_temp_limit":  "Enforce min/max temperature limits",
-                                                          "check_interval":  "Check interval (seconds)",
-                                                          "auto_assist_enabled":  "Enable Auto-Assist (geofencing \u0026 open window)"
-                                                      }
-                                         },
-                                "mfa":  {
-                                            "title":  "Tado Email / 2FA Verification",
-                                            "description":  "Account: {username}\n\n1. Open {verification_url} and confirm your Tado login (including Email 2FA code if prompted).\n2. Click Submit below once approved."
-                                        }
-                            },
-                   "error":  {
-                                 "mfa_pending":  "Verification not completed yet. Please approve the login link first."
-                             },
-                   "abort":  {
-                                 "already_configured":  "This Tado account is already configured.",
-                                 "no_accounts_found":  "No Tado accounts found in the legacy add-on."
-                             }
-               },
-    "options":  {
-                    "step":  {
-                                 "init":  {
-                                              "title":  "Tado Auto-Assist Options",
-                                              "data":  {
-                                                           "min_temp":  "Minimum Temperature (Â°C)",
-                                                           "max_temp":  "Maximum Temperature (Â°C)",
-                                                           "enable_temp_limit":  "Enforce min/max temperature limits",
-                                                           "check_interval":  "Check interval (seconds)",
-                                                           "auto_assist_enabled":  "Enable Auto-Assist"
-                                                       }
-                                          }
-                             }
-                },
-    "entity":  {
-                   "sensor":  {
-                                  "presence":  {
-                                                   "name":  "Home presence"
-                                               },
-                                  "open_windows":  {
-                                                       "name":  "Open windows"
-                                                   },
-                                  "zones_count":  {
-                                                      "name":  "Active zones"
-                                                  }
-                              },
-                   "switch":  {
-                                  "auto_assist":  {
-                                                      "name":  "Auto-Assist"
-                                                  },
-                                  "temp_limit":  {
-                                                     "name":  "Temperature limits"
-                                                 }
-                              },
-                   "button":  {
-                                  "check_now":  {
-                                                    "name":  "Check now"
-                                                }
-                              }
-               },
-    "issues":  {
-                   "legacy_addon_running":  {
-                                                "title":  "Legacy add-on ({slug}) is still running",
-                                                "fix_flow":  {
-                                                                 "step":  {
-                                                                              "init":  {
-                                                                                           "title":  "Migrate \u0026 stop legacy add-on ({slug})",
-                                                                                           "description":  "Confirm importing accounts and limits from {slug} and stopping the deprecated add-on.",
-                                                                                           "data":  {
-                                                                                                        "import_data":  "Import configuration \u0026 accounts from add-on",
-                                                                                                        "stop_addon":  "Stop legacy add-on after migration"
-                                                                                                    }
-                                                                                       }
-                                                                          }
-                                                             }
-                                            }
-               }
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Tado Auto-Assist",
+        "description": "{migration_status}",
+        "data": {
+          "username": "Tado Email / Username",
+          "password": "Tado Password",
+          "min_temp": "Minimum Temperature (Â°C)",
+          "max_temp": "Maximum Temperature (Â°C)",
+          "enable_temp_limit": "Enforce min/max temperature limits",
+          "check_interval": "Check interval (seconds)",
+          "auto_assist_enabled": "Enable Auto-Assist (geofencing & open window)"
+        }
+      },
+      "mfa": {
+        "title": "Tado Email / 2FA Verification",
+        "description": "Account: {username}\n\n1. Open {verification_url} and confirm your Tado login (including Email 2FA code if prompted).\n2. Click Submit below once approved."
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
+      }
+    },
+    "error": {
+      "mfa_pending": "Verification not completed yet. Please approve the login link first.",
+      "privacy_required": "Please confirm the data processing notice to continue.",
+      "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
+      "invalid_auth": "Invalid authentication credentials.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Tado account is already configured.",
+      "no_accounts_found": "No Tado accounts found in the legacy add-on."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tado Auto-Assist Options",
+        "data": {
+          "min_temp": "Minimum Temperature (Â°C)",
+          "max_temp": "Maximum Temperature (Â°C)",
+          "enable_temp_limit": "Enforce min/max temperature limits",
+          "check_interval": "Check interval (seconds)",
+          "auto_assist_enabled": "Enable Auto-Assist"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "presence": {
+        "name": "Home presence"
+      },
+      "open_windows": {
+        "name": "Open windows"
+      },
+      "zones_count": {
+        "name": "Active zones"
+      }
+    },
+    "switch": {
+      "auto_assist": {
+        "name": "Auto-Assist"
+      },
+      "temp_limit": {
+        "name": "Temperature limits"
+      }
+    },
+    "button": {
+      "check_now": {
+        "name": "Check now"
+      }
+    }
+  },
+  "issues": {
+    "legacy_addon_running": {
+      "title": "Legacy add-on ({slug}) is still running",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Migrate & stop legacy add-on ({slug})",
+            "description": "Confirm importing accounts and limits from {slug} and stopping the deprecated add-on.",
+            "data": {
+              "import_data": "Import configuration & accounts from add-on",
+              "stop_addon": "Stop legacy add-on after migration"
+            }
+          }
+        }
+      }
+    }
+  }
 }
