@@ -1,0 +1,8 @@
+type: ha-integration
+site:
+  title: Tado Auto-Assist
+features:
+  search: true
+  edit_link: true
+  last_updated: true
+  github_alerts: true

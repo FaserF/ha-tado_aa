@@ -19,7 +19,7 @@
     "http",
     "panel_custom"
   ],
-  "documentation": "https://github.com/FaserF/ha-tado_aa",
+  "documentation": "https://faserf.github.io/ha-tado_aa/",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FaserF/ha-tado_aa/issues",

@@ -1,37 +1,34 @@
-# FaserF Fleet Repository Configuration
-# Schema version: 1.2
-
 type: ha-integration
-
 ha_integration:
   domain: tado_aa
   categories:
-    - climate
-  min_ha_version: "2026.12.0"
-
+  - climate
+  min_ha_version: 2026.12.0
 readme:
   managed: true
-  title: "Tado Auto-Assist"
-  tagline: "Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofencing & open-window detection)."
-  docs_url: "https://faserf.github.io/ha-tado_aa/"
+  title: Tado Auto-Assist
+  tagline: Native Home Assistant integration replacing the Tado Auto-Assist add-on
+    (geofencing & open-window detection).
+  docs_url: https://faserf.github.io/ha-tado_aa/
   show_support: true
   show_agent_commands: true
-
+  owner: FaserF
+  repo_name: ha-tado_aa
+  banner:
+    mode: capsule
+  quick_links: true
 profile: full
-
 openhands:
   enabled: true
   auto_triage: true
   auto_solve_labels:
-    - bug
-    - "openhands:ready"
+  - bug
+  - openhands:ready
   interactive_commands: true
-
 code_review:
   enabled: true
   pr_opened: true
   inline_comments: true
-
 releases:
   enabled: true
   semantic: true
@@ -40,7 +37,13 @@ releases:
   changelog_file: false
   post_dev_bump: true
   auto_beta: true
-
 permissions:
   admins:
-    - FaserF
+  - FaserF
+deprecated: false
+pages:
+  enabled: true
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
