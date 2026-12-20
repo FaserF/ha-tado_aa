@@ -44,7 +44,14 @@ class TadoAddonMigrationData:
     details: list[str] = field(default_factory=list)
 
 
-def _supervisor_headers() -> dict[str, str]:
+def _supervisor_headers(*, allow_supervisor_api: bool = False) -> dict[str, str]:
+    """Return Supervisor auth headers only when explicitly allowed.
+
+    Disabled by default for HA Core callers because Core's SUPERVISOR_TOKEN
+    access to ``/addons/*`` endpoints is deprecated (removed in HA 2027.6.0).
+    """
+    if not allow_supervisor_api:
+        return {}
     token = os.environ.get("SUPERVISOR_TOKEN", "")
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"} if token else {}
 
