@@ -16,7 +16,7 @@
       },
       "mfa": {
         "title": "Tado E-Mail / 2FA Bestätigung",
-        "description": "Konto: {username}\n\n1. Ã–ffne {verification_url} und bestÃ¤tige die Tado-Anmeldung (inkl. E-Mail-2FA-Code).\n2. Klicke danach unten auf Absenden."
+        "description": "Konto: {username}\n\n1. Öffne {verification_url} und bestätige die Tado-Anmeldung (inkl. E-Mail-2FA-Code).\n2. Klicke danach unten auf Absenden."
       }
     },
     "error": {
@@ -74,7 +74,7 @@
         "step": {
           "init": {
             "title": "Veraltetes Add-on migrieren & stoppen ({slug})",
-            "description": "BestÃ¤tige die Ãœbernahme der Konten und Limits aus {slug} sowie das Stoppen des veralteten Add-ons.",
+            "description": "Bestätige die Übernahme der Konten und Limits aus {slug} sowie das Stoppen des veralteten Add-ons.",
             "data": {
               "import_data": "Konfiguration & Konten aus Add-on übernehmen",
               "stop_addon": "Veraltetes Add-on nach Migration stoppen"
