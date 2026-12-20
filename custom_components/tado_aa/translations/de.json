@@ -17,14 +17,28 @@
       "mfa": {
         "title": "Tado E-Mail / 2FA Bestätigung",
         "description": "Konto: {username}\n\n1. Öffne {verification_url} und bestätige die Tado-Anmeldung (inkl. E-Mail-2FA-Code).\n2. Klicke danach unten auf Absenden."
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
+        }
       }
     },
     "error": {
-      "mfa_pending": "Bestätigung noch nicht abgeschlossen. Bitte zuerst den Login-Link bestätigen."
+      "mfa_pending": "Bestätigung noch nicht abgeschlossen. Bitte zuerst den Login-Link bestätigen.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "cannot_connect": "Verbindung fehlgeschlagen. Bitte Host, Netzwerk oder Dienst prüfen.",
+      "invalid_auth": "Ungültige Zugangsdaten.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "abort": {
       "already_configured": "Dieses Tado-Konto ist bereits eingerichtet.",
       "no_accounts_found": "Keine Tado-Konten im veralteten Add-on gefunden."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {

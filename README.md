@@ -42,22 +42,6 @@ Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofenc
 Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofencing & open-window detection).
 
 <!-- ha-marketplace:exclude-start -->
-## 📦 Installation
-
-### Home Assistant Marketplace (fka HACS) (Recommended)
-
-1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
-2. Search for **ha-tado_aa** (or add `https://github.com/FaserF/ha-tado_aa` as a custom repository).
-3. Download the integration and restart Home Assistant.
-4. Add the integration via **Settings → Devices & Services → Add Integration** (`tado_aa`).
-
-<!-- ha-marketplace:exclude-end -->
-
-## ❤️ Support This Project
-
-> Donations are completely voluntary and help cover test hardware and maintenance time.
-
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=flat-square&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF) [![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=flat-square&logo=paypal&logoColor=white)](https://paypal.me/FaserF)
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
@@ -88,7 +72,7 @@ Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofenc
 
 </div>
 
-More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
