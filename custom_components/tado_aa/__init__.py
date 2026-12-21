@@ -141,10 +141,10 @@ async def _async_cleanup_legacy_tado_addon(hass: HomeAssistant) -> None:
     """Uninstall any leftover deprecated tado_aa add-on once integrated."""
     from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-    from .migration import LEGACY_TADO_SLUGS, stop_legacy_tado_addon
+    from .migration import LEGACY_ADDON_SLUGS, stop_legacy_tado_addon
 
     session = async_get_clientsession(hass)
-    for slug in LEGACY_TADO_SLUGS:
+    for slug in LEGACY_ADDON_SLUGS:
         await stop_legacy_tado_addon(session, slug, uninstall=True)
 
 
