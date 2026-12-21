@@ -72,7 +72,7 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: ./.github/workflows/reusable-release.yml
+    uses: FaserF/repo-template/.github/workflows/reusable-release.yml@v6
     with:
       tag_name: ${{ github.event_name == 'push' && github.ref_name || inputs.tag_name }}
       channel: ${{ inputs.channel || 'stable' }}
