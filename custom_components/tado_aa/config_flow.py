@@ -9,7 +9,13 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsF
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    build_boolean_selector,
+    build_number_selector,
+    build_password_selector,
+)
 from .const import (
     CONF_AUTO_ASSIST_ENABLED,
     CONF_CHECK_INTERVAL,
@@ -109,15 +115,15 @@ class TadoAAConfigFlow(BaseConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_USERNAME, default=first.username if first else ""): str,
-                vol.Required(CONF_PASSWORD, default=first.password if first else ""): str,
+                vol.Required(CONF_PASSWORD, default=first.password if first else ""): build_password_selector(),
                 vol.Required(
-                    CONF_MIN_TEMP, default=first.min_temp if first else DEFAULT_MIN_TEMP
-                ): int,
+                    CONF_MIN_TEMP, default=int(first.min_temp if first else DEFAULT_MIN_TEMP)
+                ): build_number_selector(5, 25, unit="°C"),
                 vol.Required(
-                    CONF_MAX_TEMP, default=first.max_temp if first else DEFAULT_MAX_TEMP
-                ): int,
-                vol.Required(CONF_ENABLE_TEMP_LIMIT, default=True): bool,
-                vol.Required(CONF_CHECK_INTERVAL, default=DEFAULT_CHECK_INTERVAL): int,
+                    CONF_MAX_TEMP, default=int(first.max_temp if first else DEFAULT_MAX_TEMP)
+                ): build_number_selector(10, 35, unit="°C"),
+                vol.Required(CONF_ENABLE_TEMP_LIMIT, default=True): build_boolean_selector(),
+                vol.Required(CONF_CHECK_INTERVAL, default=DEFAULT_CHECK_INTERVAL): build_number_selector(10, 3600, step=10, unit="s"),
                 vol.Required(CONF_AUTO_ASSIST_ENABLED, default=True): bool,
             }
         )
