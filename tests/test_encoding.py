@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 import pytest
 
 pytest.importorskip("scripts.check_encoding")
 
 """Tests for scripts/check_encoding.py."""
 
-from __future__ import annotations
 
 from pathlib import Path
 
