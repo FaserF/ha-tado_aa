@@ -1,0 +1,14 @@
+line_limit:
+  exclude:
+  - path: scripts/fleet_template_sync.py
+    reason: legacy pre-v8 file pending modular split
+  - path: scripts/openhands_resolver.py
+    reason: legacy pre-v8 file pending modular split
+  - path: scripts/template_sync_lib.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tado_aa/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tado_aa/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tado_aa/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split

@@ -115,7 +115,9 @@ class TadoAAConfigFlow(BaseConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_USERNAME, default=first.username if first else ""): str,
-                vol.Required(CONF_PASSWORD, default=first.password if first else ""): build_password_selector(),
+                vol.Required(
+                    CONF_PASSWORD, default=first.password if first else ""
+                ): build_password_selector(),
                 vol.Required(
                     CONF_MIN_TEMP, default=int(first.min_temp if first else DEFAULT_MIN_TEMP)
                 ): build_number_selector(5, 25, unit="°C"),
@@ -123,7 +125,9 @@ class TadoAAConfigFlow(BaseConfigFlow, domain=DOMAIN):
                     CONF_MAX_TEMP, default=int(first.max_temp if first else DEFAULT_MAX_TEMP)
                 ): build_number_selector(10, 35, unit="°C"),
                 vol.Required(CONF_ENABLE_TEMP_LIMIT, default=True): build_boolean_selector(),
-                vol.Required(CONF_CHECK_INTERVAL, default=DEFAULT_CHECK_INTERVAL): build_number_selector(10, 3600, step=10, unit="s"),
+                vol.Required(
+                    CONF_CHECK_INTERVAL, default=DEFAULT_CHECK_INTERVAL
+                ): build_number_selector(10, 3600, step=10, unit="s"),
                 vol.Required(CONF_AUTO_ASSIST_ENABLED, default=True): bool,
             }
         )

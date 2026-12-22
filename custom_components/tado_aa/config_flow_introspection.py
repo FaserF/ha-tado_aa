@@ -121,8 +121,7 @@ def _extract_host(raw: str) -> str | None:
         return None
     host = (parsed.hostname or "").lower().rstrip(".")
     if not host or any(
-        bad == host or host.endswith("." + bad)
-        for bad in ("github.com", *_IGNORED_HOSTS)
+        bad == host or host.endswith("." + bad) for bad in ("github.com", *_IGNORED_HOSTS)
     ):
         return None
     return host
@@ -144,9 +143,7 @@ def _package_fingerprint(pkg: Path) -> str:
                 continue
             try:
                 st = pyf.stat()
-                parts.append(
-                    f"{pyf.relative_to(pkg).as_posix()}:{st.st_mtime_ns}:{st.st_size}"
-                )
+                parts.append(f"{pyf.relative_to(pkg).as_posix()}:{st.st_mtime_ns}:{st.st_size}")
             except OSError:
                 continue
     except OSError:
@@ -159,9 +156,7 @@ def _collect_code_strings(tree: ast.AST) -> tuple[list[str], list[str]]:
     doc_ids = {
         id(n.body[0].value)
         for n in ast.walk(tree)
-        if isinstance(
-            n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
-        )
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
         and n.body
         and isinstance(n.body[0], ast.Expr)
         and isinstance(n.body[0].value, ast.Constant)
@@ -175,9 +170,7 @@ def _collect_code_strings(tree: ast.AST) -> tuple[list[str], list[str]]:
                 all_strings.append(node.value)
         elif isinstance(node, ast.JoinedStr):
             parts = [
-                v.value
-                if isinstance(v, ast.Constant) and isinstance(v.value, str)
-                else None
+                v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else None
                 for v in node.values
             ]
             all_strings.append("".join(p if p is not None else " " for p in parts))
@@ -189,9 +182,7 @@ def _collect_code_strings(tree: ast.AST) -> tuple[list[str], list[str]]:
                 else list(node.elts)
             )
             container_strings.extend(
-                i.value
-                for i in items
-                if isinstance(i, ast.Constant) and isinstance(i.value, str)
+                i.value for i in items if isinstance(i, ast.Constant) and isinstance(i.value, str)
             )
     return all_strings, container_strings
 
@@ -313,8 +304,7 @@ def format_external_apis(
     for host in remaining:
         groups.setdefault(_registrable_root(host), []).append(host)
     labels = [
-        f"`{m[0]}`" if len(m) == 1 else f"`{root}` ({len(m)})"
-        for root, m in sorted(groups.items())
+        f"`{m[0]}`" if len(m) == 1 else f"`{root}` ({len(m)})" for root, m in sorted(groups.items())
     ]
     budget = max(1, max_items - len(items))
     items.extend(labels[:budget])
@@ -324,15 +314,12 @@ def format_external_apis(
     return ", ".join(items)
 
 
-def _extract_entry_hosts(
-    entry_data: dict[str, Any], extra_hosts: list[str] | None
-) -> list[str]:
+def _extract_entry_hosts(entry_data: dict[str, Any], extra_hosts: list[str] | None) -> list[str]:
     """Extract clean hostnames from user-configured entry_data and extra_hosts."""
     hosts: list[str] = []
     for key, val in entry_data.items():
         if isinstance(val, str) and any(
-            tok in key.lower()
-            for tok in ("url", "host", "endpoint", "server", "issuer")
+            tok in key.lower() for tok in ("url", "host", "endpoint", "server", "issuer")
         ):
             host = _extract_host(val)
             if host and host not in hosts:
@@ -466,9 +453,7 @@ def _extract_storage(package_dir: Path | None, *, lang: str = "en") -> str:
         try:
             has_redaction = bool(
                 _REDACT_RE.search(
-                    (package_dir / "diagnostics.py").read_text(
-                        encoding="utf-8", errors="ignore"
-                    )
+                    (package_dir / "diagnostics.py").read_text(encoding="utf-8", errors="ignore")
                 )
             )
         except OSError:
@@ -519,12 +504,8 @@ def build_privacy_summary(
             else f"{name} status, entities, and configured query parameters"
         ),
         "external_apis": external_apis,
-        "destination": _extract_destinations(
-            pkg, manifest, data, extra_hosts, lang=lang
-        ),
-        "frequency": _extract_frequency(
-            pkg, manifest, data, scan_interval_seconds, lang=lang
-        ),
+        "destination": _extract_destinations(pkg, manifest, data, extra_hosts, lang=lang),
+        "frequency": _extract_frequency(pkg, manifest, data, scan_interval_seconds, lang=lang),
         "storage": _extract_storage(pkg, lang=lang),
         "docs_url": str(manifest.get("documentation") or ""),
         "iot_class": iot_class,
