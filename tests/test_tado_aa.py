@@ -57,7 +57,7 @@ async def test_tado_multi_account_migration_and_official_tado() -> None:
     hass.config_entries.async_entries = MagicMock(return_value=[official_entry])
 
     with patch.dict("os.environ", {"SUPERVISOR_TOKEN": "tok"}):
-        data = await detect_legacy_tado_addon(session, hass)
+        data = await detect_legacy_tado_addon(session, hass, allow_supervisor_api=True)
         assert data.found is True
         assert data.official_tado_found is True
         assert len(data.accounts) == 3
@@ -66,7 +66,7 @@ async def test_tado_multi_account_migration_and_official_tado() -> None:
             "kai.sissmeir@gmail.com",
             "blueskywolf00@gmail.com",
         }
-        assert await stop_legacy_tado_addon(session, data.slug) is True
+        assert await stop_legacy_tado_addon(session, data.slug, allow_supervisor_api=True) is True
 
 
 @pytest.mark.asyncio
