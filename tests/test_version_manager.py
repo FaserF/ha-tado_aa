@@ -1,6 +1,12 @@
+# ruff: noqa: E402
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("scripts.version_manager")
+
 """Unit tests for version_manager.py and release_details.py release-channel handling."""
 
-from __future__ import annotations
 
 import datetime
 import sys

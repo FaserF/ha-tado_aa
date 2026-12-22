@@ -13,7 +13,7 @@ import inspect
 import logging
 from collections.abc import Callable, Coroutine
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 try:
     import probatio as vol
@@ -46,9 +46,7 @@ else:
     import sys as _sys
 
     _helpers_path = Path(__file__).with_name("config_flow_helpers.py")
-    _helpers_spec = _importlib_util.spec_from_file_location(
-        "config_flow_helpers", _helpers_path
-    )
+    _helpers_spec = _importlib_util.spec_from_file_location("config_flow_helpers", _helpers_path)
     if _helpers_spec is None or _helpers_spec.loader is None:
         raise ImportError(f"Could not load {_helpers_path}")
     _cf_helpers = _importlib_util.module_from_spec(_helpers_spec)
@@ -60,9 +58,12 @@ for _sym in _cf_helpers.__all__:
 
 _LOGGER = logging.getLogger(__name__)
 type NextStep = Callable[[], Any]
-_OPTIONS_FLOW_BASE = getattr(
-    config_entries, "OptionsFlowWithReload", config_entries.OptionsFlow
-)
+if TYPE_CHECKING:
+    from homeassistant.config_entries import OptionsFlow as _OPTIONS_FLOW_BASE
+else:
+    _OPTIONS_FLOW_BASE = getattr(
+        config_entries, "OptionsFlowWithReload", config_entries.OptionsFlow
+    )
 
 
 async def _finish(task: asyncio.Task[NextStep]) -> NextStep:
@@ -220,9 +221,7 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             kwargs["description_placeholders"] = self._with_user_placeholders(
                 step_id, kwargs.get("description_placeholders")
             )
-        return super().async_show_form(
-            step_id=step_id, data_schema=data_schema, **kwargs
-        )
+        return super().async_show_form(step_id=step_id, data_schema=data_schema, **kwargs)
 
     def async_show_menu(
         self, *, step_id: str | None = None, menu_options: Any = None, **kwargs: Any
@@ -231,9 +230,7 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             kwargs["description_placeholders"] = self._with_user_placeholders(
                 step_id, kwargs.get("description_placeholders")
             )
-        return super().async_show_menu(
-            step_id=step_id, menu_options=menu_options, **kwargs
-        )
+        return super().async_show_menu(step_id=step_id, menu_options=menu_options, **kwargs)
 
     def async_show_start_screen(
         self,
@@ -289,9 +286,7 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             **kwargs,
         )
 
-    def with_privacy_checkbox(
-        self, schema: vol.Schema, default: bool = False
-    ) -> vol.Schema:
+    def with_privacy_checkbox(self, schema: vol.Schema, default: bool = False) -> vol.Schema:
         """Append the mandatory privacy acknowledgement checkbox to a single-step schema."""
         if not (self.PRIVACY_STEP_ENABLED and self.PRIVACY_REQUIRE_ACKNOWLEDGE):
             return schema
@@ -304,9 +299,7 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             return False
         if mode == "required":
             return True
-        iot = str(
-            _cf_helpers._read_manifest(self._package_dir()).get("iot_class") or ""
-        ).lower()
+        iot = str(_cf_helpers._read_manifest(self._package_dir()).get("iot_class") or "").lower()
         return not (iot.startswith("local") or iot == "calculated")
 
     def _create_with_optional(
@@ -327,16 +320,10 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         **summary_kw: Any,
     ) -> config_entries.ConfigFlowResult:
         """Create the config entry or route through the dynamic privacy step."""
-        clean = {
-            k: v for k, v in data.items() if k != _cf_helpers.CONF_PRIVACY_ACCEPTED
-        }
+        clean = {k: v for k, v in data.items() if k != _cf_helpers.CONF_PRIVACY_ACCEPTED}
         src = (getattr(self, "context", None) or {}).get("source")
         is_import = src == getattr(config_entries, "SOURCE_IMPORT", "import")
-        if (
-            not self._should_prompt_privacy_step()
-            or inline_accepted is True
-            or is_import
-        ):
+        if not self._should_prompt_privacy_step() or inline_accepted is True or is_import:
             return self._create_with_optional(title, clean, options)
         self._privacy_pending = {
             "title": title,
@@ -402,16 +389,12 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
     async def async_reconfigure_entry(
         self, data_updates: dict[str, Any], **kwargs: Any
     ) -> config_entries.ConfigFlowResult:
-        return self._update_entry_and_abort(
-            self._get_reconfigure_entry(), data_updates, **kwargs
-        )
+        return self._update_entry_and_abort(self._get_reconfigure_entry(), data_updates, **kwargs)
 
     async def async_reauth_entry(
         self, data_updates: dict[str, Any], **kwargs: Any
     ) -> config_entries.ConfigFlowResult:
-        return self._update_entry_and_abort(
-            self._get_reauth_entry(), data_updates, **kwargs
-        )
+        return self._update_entry_and_abort(self._get_reauth_entry(), data_updates, **kwargs)
 
 
 class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):
@@ -487,11 +470,7 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):
         self, key: str, default: float, min_val: float, max_val: float, **kw: Any
     ) -> tuple[Any, Any]:
         as_int = kw.pop("as_int", False)
-        val = (
-            int(self.get_option(key, default))
-            if as_int
-            else float(self.get_option(key, default))
-        )
+        val = int(self.get_option(key, default)) if as_int else float(self.get_option(key, default))
         return vol.Optional(key, default=val), _cf_helpers.build_number_selector(
             min_val, max_val, **kw
         )
@@ -508,9 +487,7 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):
         max_val: int = 86400,
         unit: str | None = "s",
     ) -> tuple[Any, Any]:
-        return self._opt_num(
-            key, default, min_val, max_val, step=10, unit=unit, as_int=True
-        )
+        return self._opt_num(key, default, min_val, max_val, step=10, unit=unit, as_int=True)
 
     def build_runtime_tuning_schema(
         self,
@@ -554,9 +531,7 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):
         if include_pruning:
             pairs.append(self._opt_bool("prune_stale_entities", True))
             pairs.append(
-                self._opt_num(
-                    "stale_entity_ttl_hours", default_ttl_hours, 0, 720, unit="h"
-                )
+                self._opt_num("stale_entity_ttl_hours", default_ttl_hours, 0, 720, unit="h")
             )
         return dict(pairs)
 
@@ -568,3 +543,40 @@ __all__ = [
     "ProgressFlowMixin",
     *_cf_helpers.__all__,
 ]
+
+if __package__:
+    from .config_flow_helpers import (  # noqa: F401,E402
+        CONF_PRIVACY_ACCEPTED,
+        PRIVACY_TRANSLATIONS,
+        STANDARD_FLOW_TRANSLATIONS,
+        _extract_destinations,
+        _extract_frequency,
+        _extract_host,
+        _extract_storage,
+        _format_interval,
+        _read_manifest,
+        async_cached_lookup,
+        async_discover_local_service,
+        async_ensure_application_credentials,
+        async_get_lan_gateways,
+        build_boolean_selector,
+        build_number_selector,
+        build_panel_deep_link,
+        build_password_selector,
+        build_privacy_summary,
+        build_section,
+        build_select_selector,
+        build_start_screen_summary,
+        build_text_selector,
+        build_url_selector,
+        discover_companion_entries,
+        format_external_apis,
+        introspect_integration_package,
+        is_hassio_environment,
+        map_connection_error,
+        normalize_hassio_discovery,
+        parse_url_input,
+        probe_candidate_hosts,
+        probe_candidate_urls,
+        read_local_api_token,
+    )

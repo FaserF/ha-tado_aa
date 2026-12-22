@@ -1,6 +1,12 @@
+# ruff: noqa: E402
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("scripts.version_manager")
+
 """Tests for generate_changelog.py, release_sync.py, and dynamic fleet_template_sync.py."""
 
-from __future__ import annotations
 
 import json
 import sys

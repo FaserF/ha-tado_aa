@@ -78,6 +78,8 @@ def detect_official_tado_accounts(hass: HomeAssistant) -> list[TadoAccountConfig
 async def detect_legacy_tado_addon(
     session: aiohttp.ClientSession,
     hass: HomeAssistant | None = None,
+    *,
+    allow_supervisor_api: bool = False,
 ) -> TadoAddonMigrationData:
     """Detect installed legacy tado_aa add-on (all accounts) and official tado entries."""
     result = TadoAddonMigrationData()
@@ -93,7 +95,7 @@ async def detect_legacy_tado_addon(
                     result.accounts.append(acc)
             result.details.append(f"Detected {len(official)} official Tado integration account(s)")
 
-    headers = _supervisor_headers()
+    headers = _supervisor_headers(allow_supervisor_api=allow_supervisor_api)
     if not headers:
         # Fallback: check staged /config/.migrated_addons/tado_aa/options.json
         staged = Path("/config/.migrated_addons/tado_aa/options.json")
@@ -181,10 +183,14 @@ async def detect_legacy_tado_addon(
 
 
 async def stop_legacy_tado_addon(
-    session: aiohttp.ClientSession, slug: str, *, uninstall: bool = True
+    session: aiohttp.ClientSession,
+    slug: str,
+    *,
+    uninstall: bool = True,
+    allow_supervisor_api: bool = False,
 ) -> bool:
     """Stop and optionally uninstall legacy tado_aa add-on via Supervisor API."""
-    headers = _supervisor_headers()
+    headers = _supervisor_headers(allow_supervisor_api=allow_supervisor_api)
     if not headers or not slug:
         return False
     try:
