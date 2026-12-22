@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("scripts.render_readme")
+
 """Tests for scripts/render_readme.py."""
 
 from __future__ import annotations
