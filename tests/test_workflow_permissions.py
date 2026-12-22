@@ -1,3 +1,9 @@
+# ruff: noqa: E402, I001
+import pathlib as _pl
+import pytest as _pt
+if not (_pl.Path(__file__).resolve().parents[1] / ".github/workflows/reusable-release.yml").exists():
+    _pt.skip("reusable workflows live in FaserF/repo-template", allow_module_level=True)
+
 """Regression tests for workflow caller permissions, release zip guard, and triage parsing."""
 
 from __future__ import annotations
