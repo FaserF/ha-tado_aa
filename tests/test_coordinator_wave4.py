@@ -9,6 +9,17 @@ import pytest
 from custom_components.tado_aa import const, coordinator
 
 
+@pytest.fixture(autouse=True)
+def _setup_frame_helper() -> None:
+    """Initialize HA frame helper when homeassistant is installed."""
+    try:
+        from homeassistant.helpers import frame
+
+        frame.async_setup(MagicMock())
+    except Exception:
+        return
+
+
 def _make_entry(data=None, options=None) -> MagicMock:
     entry = MagicMock()
     entry.entry_id = "tado-coord-1"
