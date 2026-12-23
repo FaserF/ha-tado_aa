@@ -24,6 +24,7 @@ class _MockCoordinatorEntity(_MockEntity):
 
 class _MockDataUpdateCoordinator:
     def __init__(self, *args, **kwargs) -> None:
+        self.hass = args[0] if args else kwargs.get("hass")
         self.data = None
 
     def __class_getitem__(cls, _item):
@@ -66,6 +67,9 @@ if "homeassistant" not in sys.modules:
         sys.modules["homeassistant.components.sensor"].SensorEntity = _MockEntity  # type: ignore[attr-defined]
         sys.modules["homeassistant.components.switch"].SwitchEntity = _MockEntity  # type: ignore[attr-defined]
         sys.modules["homeassistant.components.button"].ButtonEntity = _MockEntity  # type: ignore[attr-defined]
+        sys.modules["homeassistant.components.repairs"].RepairsFlow = type(
+            "RepairsFlow", (), {}
+        )  # type: ignore[attr-defined]
         sys.modules["homeassistant.helpers.device_registry"].DeviceInfo = dict  # type: ignore[attr-defined]
         sys.modules[
             "homeassistant.helpers.update_coordinator"
@@ -73,3 +77,6 @@ if "homeassistant" not in sys.modules:
         sys.modules[
             "homeassistant.helpers.update_coordinator"
         ].DataUpdateCoordinator = _MockDataUpdateCoordinator  # type: ignore[attr-defined]
+        sys.modules[
+            "homeassistant.helpers.update_coordinator"
+        ].UpdateFailed = type("UpdateFailed", (Exception,), {})  # type: ignore[attr-defined]
