@@ -44,7 +44,9 @@ else:
     import sys as _sys
 
     _helpers_path = Path(__file__).with_name("config_flow_helpers.py")
-    _helpers_spec = _importlib_util.spec_from_file_location("config_flow_helpers", _helpers_path)
+    _helpers_spec = _importlib_util.spec_from_file_location(
+        "config_flow_helpers", _helpers_path
+    )
     if _helpers_spec is None or _helpers_spec.loader is None:
         raise ImportError(f"Could not load {_helpers_path}")
     _cf_helpers = _importlib_util.module_from_spec(_helpers_spec)
@@ -148,7 +150,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             kwargs["description_placeholders"] = self._with_user_placeholders(
                 step_id, kwargs.get("description_placeholders")
             )
-        return super().async_show_form(step_id=step_id, data_schema=data_schema, **kwargs)
+        return super().async_show_form(
+            step_id=step_id, data_schema=data_schema, **kwargs
+        )
 
     def async_show_menu(
         self, *, step_id: str | None = None, menu_options: Any = None, **kwargs: Any
@@ -157,7 +161,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             kwargs["description_placeholders"] = self._with_user_placeholders(
                 step_id, kwargs.get("description_placeholders")
             )
-        return super().async_show_menu(step_id=step_id, menu_options=menu_options, **kwargs)
+        return super().async_show_menu(
+            step_id=step_id, menu_options=menu_options, **kwargs
+        )
 
     def async_show_start_screen(
         self,
@@ -213,7 +219,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             **kwargs,
         )
 
-    def with_privacy_checkbox(self, schema: vol.Schema, default: bool = False) -> vol.Schema:
+    def with_privacy_checkbox(
+        self, schema: vol.Schema, default: bool = False
+    ) -> vol.Schema:
         """Append the mandatory privacy acknowledgement checkbox to a single-step schema."""
         if not (self.PRIVACY_STEP_ENABLED and self.PRIVACY_REQUIRE_ACKNOWLEDGE):
             return schema
@@ -230,7 +238,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             return False
         if mode == "required":
             return True
-        iot = str(_cf_helpers._read_manifest(self._package_dir()).get("iot_class") or "").lower()
+        iot = str(
+            _cf_helpers._read_manifest(self._package_dir()).get("iot_class") or ""
+        ).lower()
         return not (iot.startswith("local") or iot == "calculated")
 
     def _should_prompt_privacy_step(self) -> bool:
@@ -238,14 +248,17 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         if not self.PRIVACY_STEP_ENABLED or mode in ("off", "banner_only"):
             return False
         return bool(
-            self._should_require_privacy_ack() or getattr(self, "COMMUNITY_OPT_IN_ENABLED", True)
+            self._should_require_privacy_ack()
+            or getattr(self, "COMMUNITY_OPT_IN_ENABLED", True)
         )
 
     def _create_with_optional(
         self, title: str, data: dict[str, Any], options: dict[str, Any] | None
     ) -> config_entries.ConfigFlowResult:
         return self.async_create_entry(
-            title=title, data=data, **({"options": options} if options is not None else {})
+            title=title,
+            data=data,
+            **({"options": options} if options is not None else {}),
         )
 
     async def async_finish_with_privacy(
@@ -268,7 +281,10 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         is_import = src == getattr(config_entries, "SOURCE_IMPORT", "import")
         if (
             not self._should_prompt_privacy_step()
-            or (inline_accepted is True and not getattr(self, "COMMUNITY_OPT_IN_ENABLED", True))
+            or (
+                inline_accepted is True
+                and not getattr(self, "COMMUNITY_OPT_IN_ENABLED", True)
+            )
             or is_import
         ):
             return self._create_with_optional(title, clean, options)
@@ -289,7 +305,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         show_opt_in = bool(getattr(self, "COMMUNITY_OPT_IN_ENABLED", True))
         errors: dict[str, str] = {}
         if user_input is not None:
-            if require_ack and not bool(user_input.get(_cf_helpers.CONF_PRIVACY_ACCEPTED, False)):
+            if require_ack and not bool(
+                user_input.get(_cf_helpers.CONF_PRIVACY_ACCEPTED, False)
+            ):
                 errors["base"] = "privacy_required"
             else:
                 merged_opts = pending.get("options")
@@ -302,7 +320,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
                         user_input.get(CONF_SENTINEL_ANALYTICS_OPT_IN, False)
                     )
                 return self._create_with_optional(
-                    pending.get("title") or "Integration", pending.get("data") or {}, merged_opts
+                    pending.get("title") or "Integration",
+                    pending.get("data") or {},
+                    merged_opts,
                 )
         placeholders = _cf_helpers.build_privacy_summary(
             self._package_dir(),
@@ -350,12 +370,16 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
     async def async_reconfigure_entry(
         self, data_updates: dict[str, Any], **kwargs: Any
     ) -> config_entries.ConfigFlowResult:
-        return self._update_entry_and_abort(self._get_reconfigure_entry(), data_updates, **kwargs)
+        return self._update_entry_and_abort(
+            self._get_reconfigure_entry(), data_updates, **kwargs
+        )
 
     async def async_reauth_entry(
         self, data_updates: dict[str, Any], **kwargs: Any
     ) -> config_entries.ConfigFlowResult:
-        return self._update_entry_and_abort(self._get_reauth_entry(), data_updates, **kwargs)
+        return self._update_entry_and_abort(
+            self._get_reauth_entry(), data_updates, **kwargs
+        )
 
 
 class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):  # type: ignore[valid-type,misc]
@@ -431,7 +455,11 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):  # type: ignore[va
         self, key: str, default: float, min_val: float, max_val: float, **kw: Any
     ) -> tuple[Any, Any]:
         as_int = kw.pop("as_int", False)
-        val = int(self.get_option(key, default)) if as_int else float(self.get_option(key, default))
+        val = (
+            int(self.get_option(key, default))
+            if as_int
+            else float(self.get_option(key, default))
+        )
         return vol.Optional(key, default=val), _cf_helpers.build_number_selector(
             min_val, max_val, **kw
         )
@@ -448,7 +476,9 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):  # type: ignore[va
         max_val: int = 86400,
         unit: str | None = "s",
     ) -> tuple[Any, Any]:
-        return self._opt_num(key, default, min_val, max_val, step=10, unit=unit, as_int=True)
+        return self._opt_num(
+            key, default, min_val, max_val, step=10, unit=unit, as_int=True
+        )
 
     def build_runtime_tuning_schema(
         self,
@@ -492,7 +522,9 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):  # type: ignore[va
         if include_pruning:
             pairs.append(self._opt_bool("prune_stale_entities", True))
             pairs.append(
-                self._opt_num("stale_entity_ttl_hours", default_ttl_hours, 0, 720, unit="h")
+                self._opt_num(
+                    "stale_entity_ttl_hours", default_ttl_hours, 0, 720, unit="h"
+                )
             )
         return dict(pairs)
 
