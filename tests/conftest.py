@@ -7,6 +7,29 @@ import sys
 from types import ModuleType
 from unittest.mock import MagicMock
 
+
+class _MockEntity:
+    def __init__(self, *args, **kwargs) -> None:
+        pass
+
+
+class _MockCoordinatorEntity(_MockEntity):
+    def __init__(self, coordinator, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.coordinator = coordinator
+
+    def __class_getitem__(cls, _item):
+        return cls
+
+
+class _MockDataUpdateCoordinator:
+    def __init__(self, *args, **kwargs) -> None:
+        self.data = None
+
+    def __class_getitem__(cls, _item):
+        return cls
+
+
 if "homeassistant" not in sys.modules:
     try:
         import homeassistant  # noqa: F401
@@ -40,3 +63,13 @@ if "homeassistant" not in sys.modules:
             mod.__path__ = []
             mod.__getattr__ = lambda _name: MagicMock()  # type: ignore[method-assign]
             sys.modules[mod_name] = mod
+        sys.modules["homeassistant.components.sensor"].SensorEntity = _MockEntity  # type: ignore[attr-defined]
+        sys.modules["homeassistant.components.switch"].SwitchEntity = _MockEntity  # type: ignore[attr-defined]
+        sys.modules["homeassistant.components.button"].ButtonEntity = _MockEntity  # type: ignore[attr-defined]
+        sys.modules["homeassistant.helpers.device_registry"].DeviceInfo = dict  # type: ignore[attr-defined]
+        sys.modules[
+            "homeassistant.helpers.update_coordinator"
+        ].CoordinatorEntity = _MockCoordinatorEntity  # type: ignore[attr-defined]
+        sys.modules[
+            "homeassistant.helpers.update_coordinator"
+        ].DataUpdateCoordinator = _MockDataUpdateCoordinator  # type: ignore[attr-defined]
