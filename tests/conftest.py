@@ -57,9 +57,7 @@ if "homeassistant" not in sys.modules:
             "voluptuous",
         ):
             mod = ModuleType(mod_name)
-            mod.__spec__ = importlib.machinery.ModuleSpec(
-                mod_name, None, is_package=True
-            )
+            mod.__spec__ = importlib.machinery.ModuleSpec(mod_name, None, is_package=True)
             mod.__path__ = []
             mod.__getattr__ = lambda _name: MagicMock()  # type: ignore[method-assign]
             sys.modules[mod_name] = mod

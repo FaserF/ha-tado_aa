@@ -56,12 +56,8 @@ async def test_tado_aa_repairs_flow(monkeypatch) -> None:
 
     created: list = []
     deleted: list = []
-    monkeypatch.setattr(
-        repairs.ir, "async_create_issue", lambda *a, **kw: created.append((a, kw))
-    )
-    monkeypatch.setattr(
-        repairs.ir, "async_delete_issue", lambda *a, **kw: deleted.append(a)
-    )
+    monkeypatch.setattr(repairs.ir, "async_create_issue", lambda *a, **kw: created.append((a, kw)))
+    monkeypatch.setattr(repairs.ir, "async_delete_issue", lambda *a, **kw: deleted.append(a))
 
     hass = MagicMock()
     repairs.create_legacy_addon_issue(hass, "e1", "tado_aa_slug")
