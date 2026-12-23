@@ -402,7 +402,9 @@ async def async_ensure_application_credentials(
     try:
         mod = importlib.import_module("homeassistant.components." + "application_credentials")
         await mod.async_import_client_credential(
-            hass, domain, mod.ClientCredential(client_id, client_secret, name=name or domain)
+            hass,
+            domain,
+            mod.ClientCredential(client_id, client_secret, name=name or domain),
         )
         return True
     except Exception as err:

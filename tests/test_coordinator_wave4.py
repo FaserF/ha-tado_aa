@@ -23,7 +23,9 @@ def _setup_frame_helper() -> None:
 def _make_entry(data=None, options=None) -> MagicMock:
     entry = MagicMock()
     entry.entry_id = "tado-coord-1"
-    entry.data = data if data is not None else {const.CONF_USERNAME: "u@e.de", const.CONF_PASSWORD: "pw"}
+    entry.data = (
+        data if data is not None else {const.CONF_USERNAME: "u@e.de", const.CONF_PASSWORD: "pw"}
+    )
     entry.options = options if options is not None else {}
     return entry
 
@@ -37,7 +39,9 @@ def test_coordinator_account_properties_and_fallback() -> None:
     assert coord.min_temp == const.DEFAULT_MIN_TEMP
     assert coord.max_temp == const.DEFAULT_MAX_TEMP
 
-    multi = _make_entry(options={"accounts": [{const.CONF_USERNAME: "a"}, {const.CONF_USERNAME: "b"}]})
+    multi = _make_entry(
+        options={"accounts": [{const.CONF_USERNAME: "a"}, {const.CONF_USERNAME: "b"}]}
+    )
     assert len(coordinator.TadoAACoordinator(hass, multi).accounts) == 2
 
     empty = _make_entry(data={}, options={})
@@ -62,7 +66,11 @@ def test_coordinator_run_account_sync_actions_and_mfa(monkeypatch) -> None:
     fake_client.get_home_state.return_value = {"presence": "HOME"}
     fake_client.get_zones.return_value = [{"id": 1}, {"id": 2}]
     fake_client.get_state.side_effect = [
-        {"openWindowDetected": True, "openWindow": False, "setting": {"temperature": {"celsius": 10}}},
+        {
+            "openWindowDetected": True,
+            "openWindow": False,
+            "setting": {"temperature": {"celsius": 10}},
+        },
         {"openWindowDetected": False, "setting": {"temperature": {"celsius": 26}}},
     ]
     fake_client.get_devices.return_value = [
@@ -99,7 +107,9 @@ async def test_coordinator_async_update_data_and_legacy_issue() -> None:
     addon_gone = MagicMock(found=False, running=False, slug="")
 
     with (
-        patch.object(coordinator, "detect_legacy_tado_addon", AsyncMock(return_value=addon_running)),
+        patch.object(
+            coordinator, "detect_legacy_tado_addon", AsyncMock(return_value=addon_running)
+        ),
         patch.object(coordinator, "create_legacy_addon_issue") as m_create,
         patch.object(coordinator, "clear_legacy_addon_issue") as m_clear,
     ):
@@ -135,9 +145,7 @@ async def test_init_setup_and_unload_entry() -> None:
     hass.config_entries.async_reload = AsyncMock()
 
     entry = _make_entry()
-    entry.async_create_background_task = MagicMock(
-        side_effect=lambda _h, coro, _n: coro.close()
-    )
+    entry.async_create_background_task = MagicMock(side_effect=lambda _h, coro, _n: coro.close())
     entry.async_on_unload = MagicMock()
     entry.add_update_listener = MagicMock()
 

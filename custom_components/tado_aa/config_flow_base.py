@@ -245,7 +245,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         self, title: str, data: dict[str, Any], options: dict[str, Any] | None
     ) -> config_entries.ConfigFlowResult:
         return self.async_create_entry(
-            title=title, data=data, **({"options": options} if options is not None else {})
+            title=title,
+            data=data,
+            **({"options": options} if options is not None else {}),
         )
 
     async def async_finish_with_privacy(
@@ -302,7 +304,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
                         user_input.get(CONF_SENTINEL_ANALYTICS_OPT_IN, False)
                     )
                 return self._create_with_optional(
-                    pending.get("title") or "Integration", pending.get("data") or {}, merged_opts
+                    pending.get("title") or "Integration",
+                    pending.get("data") or {},
+                    merged_opts,
                 )
         placeholders = _cf_helpers.build_privacy_summary(
             self._package_dir(),

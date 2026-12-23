@@ -65,9 +65,7 @@ if "homeassistant" not in sys.modules:
         sys.modules["homeassistant.components.sensor"].SensorEntity = _MockEntity  # type: ignore[attr-defined]
         sys.modules["homeassistant.components.switch"].SwitchEntity = _MockEntity  # type: ignore[attr-defined]
         sys.modules["homeassistant.components.button"].ButtonEntity = _MockEntity  # type: ignore[attr-defined]
-        sys.modules["homeassistant.components.repairs"].RepairsFlow = type(
-            "RepairsFlow", (), {}
-        )  # type: ignore[attr-defined]
+        sys.modules["homeassistant.components.repairs"].RepairsFlow = type("RepairsFlow", (), {})  # type: ignore[attr-defined]
         sys.modules["homeassistant.helpers.device_registry"].DeviceInfo = dict  # type: ignore[attr-defined]
         sys.modules[
             "homeassistant.helpers.update_coordinator"
@@ -75,6 +73,6 @@ if "homeassistant" not in sys.modules:
         sys.modules[
             "homeassistant.helpers.update_coordinator"
         ].DataUpdateCoordinator = _MockDataUpdateCoordinator  # type: ignore[attr-defined]
-        sys.modules[
-            "homeassistant.helpers.update_coordinator"
-        ].UpdateFailed = type("UpdateFailed", (Exception,), {})  # type: ignore[attr-defined]
+        sys.modules["homeassistant.helpers.update_coordinator"].UpdateFailed = type(
+            "UpdateFailed", (Exception,), {}
+        )  # type: ignore[attr-defined]
