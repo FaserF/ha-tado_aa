@@ -35,14 +35,59 @@ Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofenc
 [🛡️ Security](https://faserf.github.io/ha-tado_aa/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tado_aa/latest/tado_aa.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-tado_aa/releases)
-<!-- ha-marketplace:exclude-end -->
+<!-- readme:auto-start -->
 
-Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofencing & open-window detection).
+## 🏗️ Architecture Overview
 
-<!-- ha-marketplace:exclude-start -->
-<!-- readme:custom-end -->
+Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofencing & open-window detection). (`v0.1.0`)
+
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-tado_aa`
+- **HA Domain:** `tado_aa` (`cloud_polling`)
+- **Detected CLI Flags:** 5 option(s)
+
+## 📋 Prerequisites
+
+- Home Assistant `2026.12.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
+
+## 🚀 Quickstart
+
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/tado_aa` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **Tado Auto-Assist**.
+
+## ⚙️ Configuration
+
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | `config:user` | `string/auto` | Tado Email / Username |
+| `password` | `config:user` | `string/auto` | Tado Password |
+| `min_temp` | `config:user, options:init` | `string/auto` | Minimum Temperature (°C) |
+| `max_temp` | `config:user, options:init` | `string/auto` | Maximum Temperature (°C) |
+| `enable_temp_limit` | `config:user, options:init` | `string/auto` | Enforce min/max temperature limits |
+| `check_interval` | `config:user, options:init` | `string/auto` | Check interval (seconds) |
+| `auto_assist_enabled` | `config:user, options:init` | `string/auto` | Enable Auto-Assist (geofencing & open window) |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+
+## 🔗 Automatic FaserF Ecosystem Connectors
+
+| Connector | Protocol | Integration |
+| :--- | :--- | :--- |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
+
+## 🛠️ Troubleshooting
+
+- `cannot_connect`: Failed to connect. Please check host, network, or service availability.
+- `invalid_auth`: Invalid authentication credentials.
+- `invalid_url`: Invalid URL format.
+- `mfa_pending`: Verification not completed yet. Please approve the login link first.
+- `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: Unexpected error occurred.
+
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->

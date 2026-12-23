@@ -17,6 +17,7 @@ readme:
   banner:
     mode: capsule
   quick_links: true
+  mode: auto
 profile: full
 openhands:
   enabled: true
