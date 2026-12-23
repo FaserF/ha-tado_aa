@@ -44,7 +44,6 @@ Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofenc
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-tado_aa`
 - **HA Domain:** `tado_aa` (`cloud_polling`)
-- **Detected CLI Flags:** 20 option(s)
 
 ## 📋 Prerequisites
 
