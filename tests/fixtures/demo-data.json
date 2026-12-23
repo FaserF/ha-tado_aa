@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "domain": "tado_aa",
+  "integration_name": "Tado Auto-Assist",
+  "panel": {
+    "element": "tado-aa-panel",
+    "entry": "custom_components/tado_aa/static/panel/tado-aa-panel.js",
+    "title": "Tado Auto-Assist"
+  },
+  "config_entries": [
+    {
+      "entry_id": "tado_aa_demo_entry",
+      "domain": "tado_aa",
+      "title": "Tado Auto-Assist (Demo)",
+      "state": "loaded",
+      "supports_options": true
+    }
+  ],
+  "devices": [
+    {
+      "id": "tado_aa_demo_device",
+      "name": "Tado Auto-Assist Hub",
+      "manufacturer": "FaserF",
+      "model": "Tado Auto-Assist",
+      "sw_version": "1.0.0",
+      "identifiers": [["tado_aa", "demo"]]
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "sensor.tado_aa_status",
+      "platform": "tado_aa",
+      "device_id": "tado_aa_demo_device",
+      "config_entry_id": "tado_aa_demo_entry",
+      "name": "Status",
+      "original_name": "Status",
+      "disabled_by": null
+    },
+    {
+      "entity_id": "switch.tado_aa_enabled",
+      "platform": "tado_aa",
+      "device_id": "tado_aa_demo_device",
+      "config_entry_id": "tado_aa_demo_entry",
+      "name": "Enabled",
+      "original_name": "Enabled",
+      "disabled_by": null
+    }
+  ],
+  "states": {
+    "sensor.tado_aa_status": {
+      "entity_id": "sensor.tado_aa_status",
+      "state": "Connected",
+      "attributes": { "friendly_name": "Status" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    },
+    "switch.tado_aa_enabled": {
+      "entity_id": "switch.tado_aa_enabled",
+      "state": "on",
+      "attributes": { "friendly_name": "Enabled" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    }
+  },
+  "options_flow": {
+    "flow_id": "tado_aa_demo_flow",
+    "type": "form",
+    "step_id": "init",
+    "data_schema": [
+      { "name": "scan_interval", "type": "integer", "default": 30, "description": { "suggested_value": 30 } }
+    ]
+  },
+  "translations": {},
+  "ws_responses": {},
+  "scenarios": {
+    "default": { "label": "Normal Operation", "states": {} },
+    "attention": {
+      "label": "Warning State",
+      "states": {
+        "sensor.tado_aa_status": { "state": "Degraded", "attributes": { "friendly_name": "Status" } }
+      }
+    }
+  }
+}
