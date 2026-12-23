@@ -42,9 +42,7 @@ def is_ha_sentinel_installed(hass: Any) -> bool:
     return False
 
 
-def default_anonymous_counters(
-    _hass: HomeAssistant, entries: list[ConfigEntry]
-) -> dict[str, Any]:
+def default_anonymous_counters(_hass: HomeAssistant, entries: list[ConfigEntry]) -> dict[str, Any]:
     """Return strictly anonymous integration-level counters (zero secrets/PII)."""
     return {
         "configured_entries": len(entries),
@@ -55,8 +53,7 @@ async def async_register_with_ha_sentinel(
     hass: HomeAssistant,
     entry: ConfigEntry,
     *,
-    counters_fn: Callable[[HomeAssistant, list[ConfigEntry]], dict[str, Any]]
-    | None = None,
+    counters_fn: Callable[[HomeAssistant, list[ConfigEntry]], dict[str, Any]] | None = None,
 ) -> None:
     """Trigger HA Sentinel discovery once per domain; safe no-op if unavailable."""
     from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY
