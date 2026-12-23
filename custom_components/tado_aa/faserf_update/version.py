@@ -10,7 +10,9 @@ MUTABLE_TAGS: frozenset[str] = frozenset(
     {"latest", "main", "master", "edge", "nightly", "snapshot", "canary", "dev"}
 )
 _BRACKET_META_RE = re.compile(r"\s*[\(\[].*?[\)\]]")
-_VARIANT_SUFFIX_RE = re.compile(r"-(alpine|slim|bookworm|bullseye|jammy|noble)$", re.IGNORECASE)
+_VARIANT_SUFFIX_RE = re.compile(
+    r"-(alpine|slim|bookworm|bullseye|jammy|noble)$", re.IGNORECASE
+)
 _PREFIX_BEFORE_VER_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9._-]*?-v?(?=\d+\.)")
 _DEV_SHA_RE = re.compile(r"^dev-[0-9a-f]{4,}$", re.IGNORECASE)
 _CORE_SPLIT_RE = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
