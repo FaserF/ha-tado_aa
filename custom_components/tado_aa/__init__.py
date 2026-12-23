@@ -16,7 +16,7 @@ from .frontend import async_setup_frontend
 _LOGGER = logging.getLogger(__name__)
 _MARKETPLACE_CHECKED_KEY = f"{DOMAIN}_marketplace_checked"
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH, Platform.BUTTON]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH, Platform.BUTTON, Platform.UPDATE]
 
 
 def _iter_marketplace_repos(repos: object) -> list[object]:
