@@ -92,9 +92,31 @@ async def async_ensure_marketplace_repo(
     return registered
 
 
+def _async_migrate_mojibake_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Rename legacy mojibake check_now button entity IDs (e.g. jetzt_pra1_4fen) to clean slug."""
+    try:
+        from homeassistant.helpers import entity_registry as er
+
+        ent_reg = er.async_get(hass)
+    except Exception:  # noqa: BLE001
+        return
+    target_uid = f"{entry.entry_id}_check_now"
+    target_entity_id = "button.tado_auto_assist_check_now"
+    for ent in list(getattr(ent_reg, "entities", {}).values()):
+        if (
+            getattr(ent, "config_entry_id", None) == entry.entry_id
+            and getattr(ent, "domain", None) == "button"
+            and getattr(ent, "unique_id", None) == target_uid
+            and "pra1_4fen" in str(getattr(ent, "entity_id", ""))
+            and ent_reg.async_get(target_entity_id) is None
+        ):
+            ent_reg.async_update_entity(ent.entity_id, new_entity_id=target_entity_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Tado Auto-Assist from a config entry."""
     hass.data.setdefault(DOMAIN, {})
+    _async_migrate_mojibake_entities(hass, entry)
     coordinator = TadoAACoordinator(hass, entry)
     hass.data[DOMAIN][entry.entry_id] = coordinator
 

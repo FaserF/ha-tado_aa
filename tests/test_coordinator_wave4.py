@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+from collections.abc import Iterator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -10,14 +12,21 @@ from custom_components.tado_aa import const, coordinator
 
 
 @pytest.fixture(autouse=True)
-def _setup_frame_helper() -> None:
+def _setup_frame_helper() -> Iterator[None]:
     """Initialize HA frame helper when homeassistant is installed."""
     try:
         from homeassistant.helpers import frame
 
-        frame.async_setup(MagicMock())
+        hass = MagicMock()
+        hass.loop_thread_id = threading.get_ident()
+        frame.async_setup(hass)
     except Exception:
+        yield
         return
+    try:
+        yield
+    finally:
+        frame._hass.hass = None
 
 
 def _make_entry(data=None, options=None) -> MagicMock:

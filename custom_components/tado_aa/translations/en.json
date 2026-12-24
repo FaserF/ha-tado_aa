@@ -7,8 +7,8 @@
         "data": {
           "username": "Tado Email / Username",
           "password": "Tado Password",
-          "min_temp": "Minimum Temperature (Â°C)",
-          "max_temp": "Maximum Temperature (Â°C)",
+          "min_temp": "Minimum Temperature (°C)",
+          "max_temp": "Maximum Temperature (°C)",
           "enable_temp_limit": "Enforce min/max temperature limits",
           "check_interval": "Check interval (seconds)",
           "auto_assist_enabled": "Enable Auto-Assist (geofencing & open window)"
@@ -60,8 +60,8 @@
       "init": {
         "title": "Tado Auto-Assist Options",
         "data": {
-          "min_temp": "Minimum Temperature (Â°C)",
-          "max_temp": "Maximum Temperature (Â°C)",
+          "min_temp": "Minimum Temperature (°C)",
+          "max_temp": "Maximum Temperature (°C)",
           "enable_temp_limit": "Enforce min/max temperature limits",
           "check_interval": "Check interval (seconds)",
           "auto_assist_enabled": "Enable Auto-Assist"

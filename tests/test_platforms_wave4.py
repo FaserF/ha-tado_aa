@@ -67,3 +67,49 @@ async def test_tado_aa_repairs_flow(monkeypatch) -> None:
 
     flow = await repairs.async_create_fix_flow(hass, "issue-1", None)
     assert flow is not None
+
+
+def test_tado_aa_button_slug_and_translations_utf8() -> None:
+    """Verify check_now button uses clean ASCII slug and UTF-8 translations without mojibake."""
+    import json
+    from pathlib import Path
+
+    coord, _entry = _make_coord()
+    btn = button.TadoAACheckNowButton(coord)
+    assert btn.translation_key == "check_now"
+    assert btn.suggested_object_id == "check_now"
+
+    trans_dir = (
+        Path(__file__).resolve().parents[1] / "custom_components" / "tado_aa" / "translations"
+    )
+    de_data = json.loads((trans_dir / "de.json").read_text(encoding="utf-8"))
+    en_data = json.loads((trans_dir / "en.json").read_text(encoding="utf-8"))
+    assert de_data["entity"]["button"]["check_now"]["name"] == "Jetzt prüfen"
+    assert "Â" not in json.dumps(en_data, ensure_ascii=False)
+    assert "Ã" not in json.dumps(de_data, ensure_ascii=False)
+
+
+def test_tado_aa_migrates_legacy_mojibake_entity_id(monkeypatch) -> None:
+    """Verify legacy button.tado_auto_assist_jetzt_pra1_4fen is migrated cleanly."""
+    from types import SimpleNamespace
+
+    from custom_components.tado_aa import _async_migrate_mojibake_entities
+
+    entry = SimpleNamespace(entry_id="tado-1")
+    legacy_ent = SimpleNamespace(
+        entity_id="button.tado_auto_assist_jetzt_pra1_4fen",
+        config_entry_id="tado-1",
+        domain="button",
+        unique_id="tado-1_check_now",
+    )
+    updated: list[tuple[str, str | None]] = []
+    fake_reg = SimpleNamespace(
+        entities={legacy_ent.entity_id: legacy_ent},
+        async_get=lambda eid: fake_reg.entities.get(eid),
+        async_update_entity=lambda eid, new_entity_id=None: updated.append((eid, new_entity_id)),
+    )
+    monkeypatch.setattr("homeassistant.helpers.entity_registry.async_get", lambda _hass: fake_reg)
+    _async_migrate_mojibake_entities(MagicMock(), entry)
+    assert updated == [
+        ("button.tado_auto_assist_jetzt_pra1_4fen", "button.tado_auto_assist_check_now")
+    ]

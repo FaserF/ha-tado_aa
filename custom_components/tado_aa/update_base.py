@@ -101,10 +101,7 @@ def format_fallback_release_notes(
         return None
     inst = installed_version or "unknown"
     lat = latest_version or "unknown"
-    return (
-        f"### {title} `{inst}` → `{lat}`\n\n"
-        f"[View Changelog / Release Notes]({release_url})"
-    )
+    return f"### {title} `{inst}` → `{lat}`\n\n[View Changelog / Release Notes]({release_url})"
 
 
 def format_aggregated_release_notes(
@@ -117,17 +114,13 @@ def format_aggregated_release_notes(
 ) -> str | None:
     """Render aggregated multi-release markdown for HA native release_notes()."""
     if not between:
-        return format_fallback_release_notes(
-            title, installed_version, latest_version, release_url
-        )
+        return format_fallback_release_notes(title, installed_version, latest_version, release_url)
     sections: list[str] = []
     for rel in between:
         heading = f"## {rel.tag_name}"
         if rel.published_at:
             heading += f" ({rel.published_at[:10]})"
-        body = rel.body.strip() or (
-            f"[Release notes]({rel.html_url})" if rel.html_url else ""
-        )
+        body = rel.body.strip() or (f"[Release notes]({rel.html_url})" if rel.html_url else "")
         sections.append(f"{heading}\n\n{body}".strip())
     return "\n\n---\n\n".join(sections)
 
@@ -254,9 +247,7 @@ def _find_extracted_component(stage_root: Path, domain: str) -> Path:
         return nested
     if (stage_root / "manifest.json").is_file():
         return stage_root
-    raise ValueError(
-        f"Release archive does not contain custom_components/{domain}/manifest.json"
-    )
+    raise ValueError(f"Release archive does not contain custom_components/{domain}/manifest.json")
 
 
 def _install_zip_sync(
