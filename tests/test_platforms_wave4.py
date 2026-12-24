@@ -79,7 +79,9 @@ def test_tado_aa_button_slug_and_translations_utf8() -> None:
     assert btn.translation_key == "check_now"
     assert btn.suggested_object_id == "check_now"
 
-    trans_dir = Path(__file__).resolve().parents[1] / "custom_components" / "tado_aa" / "translations"
+    trans_dir = (
+        Path(__file__).resolve().parents[1] / "custom_components" / "tado_aa" / "translations"
+    )
     de_data = json.loads((trans_dir / "de.json").read_text(encoding="utf-8"))
     en_data = json.loads((trans_dir / "en.json").read_text(encoding="utf-8"))
     assert de_data["entity"]["button"]["check_now"]["name"] == "Jetzt prüfen"
