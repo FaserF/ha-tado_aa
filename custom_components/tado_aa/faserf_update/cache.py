@@ -38,9 +38,7 @@ class RepoCacheEntry:
             else "api"
         )
         raw_releases = data.get("releases") or []
-        releases = [
-            ReleaseInfo.from_dict(r) for r in raw_releases if isinstance(r, dict)
-        ]
+        releases = [ReleaseInfo.from_dict(r) for r in raw_releases if isinstance(r, dict)]
         last_err = data.get("last_error")
         return cls(
             etag=str(data.get("etag") or ""),
@@ -79,9 +77,7 @@ class UpdateCacheStore:
         try:
             raw = json.loads(self.cache_path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            _LOGGER.debug(
-                "Ignoring unreadable update cache %s: %s", self.cache_path, exc
-            )
+            _LOGGER.debug("Ignoring unreadable update cache %s: %s", self.cache_path, exc)
             return
         if not isinstance(raw, dict):
             return
