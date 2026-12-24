@@ -40,6 +40,11 @@ class TadoAACheckNowButton(CoordinatorEntity[TadoAACoordinator], ButtonEntity):
             entry_type=DeviceEntryType.SERVICE,
         )
 
+    @property
+    def suggested_object_id(self) -> str | None:
+        """Return stable ASCII object ID slug independent of localized label."""
+        return "check_now"
+
     async def async_press(self) -> None:
         """Run immediate refresh."""
         await self.coordinator.async_request_refresh()
