@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -98,30 +99,40 @@ async def detect_legacy_tado_addon(
     headers = _supervisor_headers(allow_supervisor_api=allow_supervisor_api)
     if not headers:
         # Fallback: check staged /config/.migrated_addons/tado_aa/options.json
-        staged = Path("/config/.migrated_addons/tado_aa/options.json")
-        if staged.is_file():
+        def _read_staged_options() -> dict[str, Any] | None:
+            staged = Path("/config/.migrated_addons/tado_aa/options.json")
+            if not staged.is_file():
+                return None
             try:
-                opts = json.loads(staged.read_text(encoding="utf-8"))
-                u = str(opts.get("username", "")).strip()
-                p = str(opts.get("password", "")).strip()
-                if u and u.lower() not in seen_users:
-                    seen_users.add(u.lower())
-                    result.accounts.append(TadoAccountConfig(username=u, password=p))
-                for acct in opts.get("accounts") or []:
-                    if isinstance(acct, dict) and acct.get("username"):
-                        au = str(acct["username"]).strip()
-                        if au.lower() not in seen_users:
-                            seen_users.add(au.lower())
-                            result.accounts.append(
-                                TadoAccountConfig(
-                                    username=au, password=str(acct.get("password", ""))
-                                )
-                            )
-                if result.accounts:
-                    result.found = True
-                    result.slug = "tado_aa"
+                loaded = json.loads(staged.read_text(encoding="utf-8"))
+                return loaded if isinstance(loaded, dict) else None
             except (OSError, ValueError, TypeError):
-                pass
+                return None
+
+        opts = (
+            await hass.async_add_executor_job(_read_staged_options)
+            if hass is not None
+            else await asyncio.to_thread(_read_staged_options)
+        )
+        if opts:
+            u = str(opts.get("username", "")).strip()
+            p = str(opts.get("password", "")).strip()
+            if u and u.lower() not in seen_users:
+                seen_users.add(u.lower())
+                result.accounts.append(TadoAccountConfig(username=u, password=p))
+            for acct in opts.get("accounts") or []:
+                if isinstance(acct, dict) and acct.get("username"):
+                    au = str(acct["username"]).strip()
+                    if au.lower() not in seen_users:
+                        seen_users.add(au.lower())
+                        result.accounts.append(
+                            TadoAccountConfig(
+                                username=au, password=str(acct.get("password", ""))
+                            )
+                        )
+            if result.accounts:
+                result.found = True
+                result.slug = "tado_aa"
         return result
 
     for slug in LEGACY_ADDON_SLUGS:
