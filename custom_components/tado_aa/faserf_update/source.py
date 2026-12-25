@@ -236,16 +236,18 @@ class UpdateChecker:
                     continue
                 return resp
             except Exception as exc:  # noqa: BLE001
-                _LOGGER.debug("HTTP error fetching %s (attempt %d): %s", url, attempt, exc)
+                _LOGGER.debug(
+                    "HTTP error fetching %s (attempt %d): %s", url, attempt, exc
+                )
                 if attempt == 0:
                     await asyncio.sleep(random.uniform(0.5, 2.0))
         return None
 
-    async def _try_fallbacks(self, owner_repo: str) -> tuple[list[ReleaseInfo], str] | None:
+    async def _try_fallbacks(
+        self, owner_repo: str
+    ) -> tuple[list[ReleaseInfo], str] | None:
         atom_url = f"https://github.com/{owner_repo}/releases.atom"
-        raw_url = (
-            f"https://raw.githubusercontent.com/{owner_repo}/{self._default_branch}/CHANGELOG.md"
-        )
+        raw_url = f"https://raw.githubusercontent.com/{owner_repo}/{self._default_branch}/CHANGELOG.md"
 
         atom_resp = await self._fetch_with_single_retry(atom_url, self._headers())
         atom_releases: list[ReleaseInfo] = []
@@ -282,7 +284,7 @@ class UpdateChecker:
         skip_version: str | None,
     ) -> CheckResult:
         now = self._clock()
-        entry = self._cache.get(owner_repo)
+        entry = await asyncio.to_thread(self._cache.get, owner_repo)
         age = (now - entry.fetched_at) if entry.fetched_at > 0 else float("inf")
 
         blocked = False
@@ -318,7 +320,7 @@ class UpdateChecker:
             entry.backoff_step = 0
             entry.source = "api"
             entry.last_error = None
-            self._cache.set(owner_repo, entry)
+            await asyncio.to_thread(self._cache.set, owner_repo, entry)
             return self._build_result(
                 entry,
                 installed_version=installed_version,
@@ -336,7 +338,9 @@ class UpdateChecker:
                 raw_data: Any = json.loads(resp.text)
                 if isinstance(raw_data, list):
                     releases = [
-                        ReleaseInfo.from_dict(item) for item in raw_data if isinstance(item, dict)
+                        ReleaseInfo.from_dict(item)
+                        for item in raw_data
+                        if isinstance(item, dict)
                     ]
                     new_etag = resp.headers.get("etag") or entry.etag
                     entry = RepoCacheEntry(
@@ -348,7 +352,7 @@ class UpdateChecker:
                         last_error=None,
                         releases=releases,
                     )
-                    self._cache.set(owner_repo, entry)
+                    await asyncio.to_thread(self._cache.set, owner_repo, entry)
                     return self._build_result(
                         entry,
                         installed_version=installed_version,
@@ -361,7 +365,9 @@ class UpdateChecker:
                         now=now,
                     )
             except ValueError as exc:
-                _LOGGER.debug("Invalid JSON from GitHub API for %s: %s", owner_repo, exc)
+                _LOGGER.debug(
+                    "Invalid JSON from GitHub API for %s: %s", owner_repo, exc
+                )
 
         # Compute backoff WITHOUT overwriting last known good releases/etag
         if resp is not None and _is_rate_limited(resp.status, resp.headers):
@@ -380,7 +386,7 @@ class UpdateChecker:
             entry.releases = fb_releases
             entry.source = fb_source  # type: ignore[assignment]
             entry.fetched_at = now
-            self._cache.set(owner_repo, entry)
+            await asyncio.to_thread(self._cache.set, owner_repo, entry)
             return self._build_result(
                 entry,
                 installed_version=installed_version,
@@ -393,7 +399,7 @@ class UpdateChecker:
                 now=now,
             )
 
-        self._cache.set(owner_repo, entry)
+        await asyncio.to_thread(self._cache.set, owner_repo, entry)
         if entry.releases:
             stale_entry = RepoCacheEntry.from_dict(entry.to_dict())
             stale_entry.source = "cache"

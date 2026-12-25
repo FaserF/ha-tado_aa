@@ -7,10 +7,27 @@ import re
 from datetime import datetime
 
 MUTABLE_TAGS: frozenset[str] = frozenset(
-    {"latest", "main", "master", "edge", "nightly", "snapshot", "canary", "dev"}
+    {
+        "latest",
+        "main",
+        "master",
+        "edge",
+        "nightly",
+        "snapshot",
+        "canary",
+        "dev",
+        "up to date",
+        "update available",
+        "unknown",
+    }
+)
+_MUTABLE_SUFFIX_RE = re.compile(
+    r"[-_](?:latest|nightly|edge|canary|snapshot)$", re.IGNORECASE
 )
 _BRACKET_META_RE = re.compile(r"\s*[\(\[].*?[\)\]]")
-_VARIANT_SUFFIX_RE = re.compile(r"-(alpine|slim|bookworm|bullseye|jammy|noble)$", re.IGNORECASE)
+_VARIANT_SUFFIX_RE = re.compile(
+    r"-(alpine|slim|bookworm|bullseye|jammy|noble)$", re.IGNORECASE
+)
 _PREFIX_BEFORE_VER_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9._-]*?-v?(?=\d+\.)")
 _DEV_SHA_RE = re.compile(r"^dev-[0-9a-f]{4,}$", re.IGNORECASE)
 _CORE_SPLIT_RE = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
@@ -30,10 +47,13 @@ _STAGE_RANK: dict[str, int] = {
 
 
 def is_mutable_tag(tag: str | None) -> bool:
-    """Return True if tag is a moving branch/channel alias rather than a version."""
+    """Return True if tag is a moving branch/channel alias or status placeholder."""
     if not tag:
         return False
-    return tag.strip().lower() in MUTABLE_TAGS
+    low = tag.strip().lower()
+    if low in MUTABLE_TAGS:
+        return True
+    return bool(_MUTABLE_SUFFIX_RE.search(low))
 
 
 def is_dev_sha(version: str | None) -> bool:
@@ -146,6 +166,10 @@ def _compare_pre(a: list[int | str], b: list[int | str]) -> int:
             return -1
         if isinstance(ia, str) and isinstance(ib, int):
             return 1
+        ra = _STAGE_RANK.get(ia)
+        rb = _STAGE_RANK.get(ib)
+        if ra is not None and rb is not None and ra != rb:
+            return -1 if ra < rb else 1
         return -1 if str(ia) < str(ib) else 1
 
     if len(a) < len(b):

@@ -8,6 +8,7 @@ integrations, or imported directly when running inside ``repo-template``).
 
 from __future__ import annotations
 
+import inspect
 import json
 import logging
 import shutil
@@ -101,7 +102,10 @@ def format_fallback_release_notes(
         return None
     inst = installed_version or "unknown"
     lat = latest_version or "unknown"
-    return f"### {title} `{inst}` → `{lat}`\n\n[View Changelog / Release Notes]({release_url})"
+    return (
+        f"### {title} `{inst}` → `{lat}`\n\n"
+        f"[View Changelog / Release Notes]({release_url})"
+    )
 
 
 def format_aggregated_release_notes(
@@ -114,13 +118,17 @@ def format_aggregated_release_notes(
 ) -> str | None:
     """Render aggregated multi-release markdown for HA native release_notes()."""
     if not between:
-        return format_fallback_release_notes(title, installed_version, latest_version, release_url)
+        return format_fallback_release_notes(
+            title, installed_version, latest_version, release_url
+        )
     sections: list[str] = []
     for rel in between:
         heading = f"## {rel.tag_name}"
         if rel.published_at:
             heading += f" ({rel.published_at[:10]})"
-        body = rel.body.strip() or (f"[Release notes]({rel.html_url})" if rel.html_url else "")
+        body = rel.body.strip() or (
+            f"[Release notes]({rel.html_url})" if rel.html_url else ""
+        )
         sections.append(f"{heading}\n\n{body}".strip())
     return "\n\n---\n\n".join(sections)
 
@@ -132,6 +140,7 @@ class GitHubReleaseCache:
         self,
         cache_path: str | Path | None = None,
         *,
+        lazy: bool = False,
         latest_version: str | None = None,
         release_url: str | None = None,
         release_notes: str | None = None,
@@ -140,7 +149,7 @@ class GitHubReleaseCache:
         fetched_at: float = 0.0,
         rate_limited_until: float = 0.0,
     ) -> None:
-        self.store = UpdateCacheStore(cache_path)
+        self.store = UpdateCacheStore(cache_path, lazy=lazy)
         self.latest_version = latest_version
         self.release_url = release_url
         self.release_notes = release_notes
@@ -200,15 +209,28 @@ async def async_fetch_github_release(
             resolved_proxy = make_sentinel_proxy_fn(hass)
         except ImportError:
             resolved_proxy = None
+    checker_kwargs: dict[str, Any] = {
+        "app_name": user_agent,
+        "ttl_seconds": float(ttl_seconds),
+        "manual_cooldown_seconds": float(DEFAULT_MANUAL_COOLDOWN_SECONDS),
+        "timeout_seconds": float(timeout_seconds),
+    }
+    try:
+        params = inspect.signature(UpdateChecker.__init__).parameters
+        accepts_var_kw = any(
+            p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
+        )
+    except (TypeError, ValueError):
+        params = {}
+        accepts_var_kw = False
+    if accepts_var_kw or "github_token" in params:
+        checker_kwargs["github_token"] = resolved_token
+    if accepts_var_kw or "sentinel_proxy" in params:
+        checker_kwargs["sentinel_proxy"] = resolved_proxy
     checker = UpdateChecker(
         AiohttpTransport(session),
         cache.store,
-        app_name=user_agent,
-        ttl_seconds=float(ttl_seconds),
-        manual_cooldown_seconds=float(DEFAULT_MANUAL_COOLDOWN_SECONDS),
-        timeout_seconds=float(timeout_seconds),
-        github_token=resolved_token,
-        sentinel_proxy=resolved_proxy,
+        **checker_kwargs,
     )
     result = await checker.check(
         owner_repo,
@@ -247,7 +269,9 @@ def _find_extracted_component(stage_root: Path, domain: str) -> Path:
         return nested
     if (stage_root / "manifest.json").is_file():
         return stage_root
-    raise ValueError(f"Release archive does not contain custom_components/{domain}/manifest.json")
+    raise ValueError(
+        f"Release archive does not contain custom_components/{domain}/manifest.json"
+    )
 
 
 def _install_zip_sync(
