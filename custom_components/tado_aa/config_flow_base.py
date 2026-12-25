@@ -66,7 +66,9 @@ else:
     CONF_SENTINEL_ANALYTICS_OPT_IN = (
         _sd.CONF_SENTINEL_ANALYTICS_OPT_IN if _sd else "sentinel_analytics_opt_in"
     )
-    is_ha_sentinel_installed = _sd.is_ha_sentinel_installed if _sd else (lambda hass: False)
+    is_ha_sentinel_installed = (
+        _sd.is_ha_sentinel_installed if _sd else (lambda hass: False)
+    )
 
 if config_entries is None:
     config_entries = _cf_selectors.FallbackConfigEntries()  # type: ignore[assignment,misc]
@@ -130,7 +132,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             kwargs["description_placeholders"] = self._with_user_placeholders(
                 step_id, kwargs.get("description_placeholders")
             )
-        return super().async_show_form(step_id=step_id, data_schema=data_schema, **kwargs)
+        return super().async_show_form(
+            step_id=step_id, data_schema=data_schema, **kwargs
+        )
 
     def async_show_menu(
         self, *, step_id: str | None = None, menu_options: Any = None, **kwargs: Any
@@ -139,7 +143,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             kwargs["description_placeholders"] = self._with_user_placeholders(
                 step_id, kwargs.get("description_placeholders")
             )
-        return super().async_show_menu(step_id=step_id, menu_options=menu_options, **kwargs)
+        return super().async_show_menu(
+            step_id=step_id, menu_options=menu_options, **kwargs
+        )
 
     def async_show_start_screen(
         self,
@@ -193,7 +199,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             **kwargs,
         )
 
-    def with_privacy_checkbox(self, schema: vol.Schema, default: bool = False) -> vol.Schema:
+    def with_privacy_checkbox(
+        self, schema: vol.Schema, default: bool = False
+    ) -> vol.Schema:
         """Append the mandatory privacy acknowledgement checkbox to a single-step schema."""
         if not (self.PRIVACY_STEP_ENABLED and self.PRIVACY_REQUIRE_ACKNOWLEDGE):
             return schema
@@ -210,7 +218,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
             return False
         if mode == "required":
             return True
-        iot = str(_cf_helpers._read_manifest(self._package_dir()).get("iot_class") or "").lower()
+        iot = str(
+            _cf_helpers._read_manifest(self._package_dir()).get("iot_class") or ""
+        ).lower()
         return not (iot.startswith("local") or iot == "calculated")
 
     def _should_prompt_privacy_step(self) -> bool:
@@ -249,7 +259,10 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         is_import = src == getattr(config_entries, "SOURCE_IMPORT", "import")
         if (
             not self._should_prompt_privacy_step()
-            or (inline_accepted is True and not getattr(self, "COMMUNITY_OPT_IN_ENABLED", True))
+            or (
+                inline_accepted is True
+                and not getattr(self, "COMMUNITY_OPT_IN_ENABLED", True)
+            )
             or is_import
         ):
             return self._create_with_optional(title, clean, options)
@@ -270,7 +283,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         show_opt_in = bool(getattr(self, "COMMUNITY_OPT_IN_ENABLED", True))
         errors: dict[str, str] = {}
         if user_input is not None:
-            if require_ack and not bool(user_input.get(_cf_helpers.CONF_PRIVACY_ACCEPTED, False)):
+            if require_ack and not bool(
+                user_input.get(_cf_helpers.CONF_PRIVACY_ACCEPTED, False)
+            ):
                 errors["base"] = "privacy_required"
             else:
                 merged_opts = _cf_selectors.merge_privacy_opt_in(
@@ -327,12 +342,16 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
     async def async_reconfigure_entry(
         self, data_updates: dict[str, Any], **kwargs: Any
     ) -> config_entries.ConfigFlowResult:
-        return self._update_entry_and_abort(self._get_reconfigure_entry(), data_updates, **kwargs)
+        return self._update_entry_and_abort(
+            self._get_reconfigure_entry(), data_updates, **kwargs
+        )
 
     async def async_reauth_entry(
         self, data_updates: dict[str, Any], **kwargs: Any
     ) -> config_entries.ConfigFlowResult:
-        return self._update_entry_and_abort(self._get_reauth_entry(), data_updates, **kwargs)
+        return self._update_entry_and_abort(
+            self._get_reauth_entry(), data_updates, **kwargs
+        )
 
 
 class BaseOptionsFlow(OptionsSchemaMixin, ProgressFlowMixin, _OPTIONS_FLOW_BASE):  # type: ignore[valid-type,misc]
@@ -387,13 +406,17 @@ class BaseOptionsFlow(OptionsSchemaMixin, ProgressFlowMixin, _OPTIONS_FLOW_BASE)
             current_token=str(self.get_option("github_token", "") or ""),
             enabled=add_gh,
         )
-        return _cf_selectors.build_section_schema_with(vol, merged, top_fields=top_fields)
+        return _cf_selectors.build_section_schema_with(
+            vol, merged, top_fields=top_fields
+        )
 
     @staticmethod
     def flatten_section_input(
         user_input: dict[str, Any], *, section_keys: set[str] | None = None
     ) -> dict[str, Any]:
-        return _cf_selectors.flatten_section_input(user_input, section_keys=section_keys)
+        return _cf_selectors.flatten_section_input(
+            user_input, section_keys=section_keys
+        )
 
     def async_show_options_menu(
         self,
@@ -410,7 +433,9 @@ class BaseOptionsFlow(OptionsSchemaMixin, ProgressFlowMixin, _OPTIONS_FLOW_BASE)
     def async_save_options(
         self, updates: dict[str, Any], *, section_keys: set[str] | None = None
     ) -> config_entries.ConfigFlowResult:
-        eff_keys = (set(section_keys) | {"github_api"}) if section_keys is not None else None
+        eff_keys = (
+            (set(section_keys) | {"github_api"}) if section_keys is not None else None
+        )
         flat = _cf_selectors.normalize_github_token_option(
             self.flatten_section_input(updates, section_keys=eff_keys)
         )

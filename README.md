@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Tado%20Auto-Assist&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Native%20Home%20Assistant%20integration%20replacing%20the%20Tado%20Auto-Assist%20add-on%20%28geofencing%20%26%20o...&descAlignY=68&descSize=18" alt="Tado Auto-Assist Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-tado_aa" alt="Tado Auto-Assist Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Tado Auto-Assist
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-tado_aa/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-tado_aa/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-tado_aa/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-tado_aa/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tado_aa/latest/tado_aa.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-tado_aa/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-tado_aa?style=flat-square)](https://github.com/FaserF/ha-tado_aa/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-tado_aa.svg?style=flat-square)](LICENSE)
@@ -21,10 +21,7 @@ Native Home Assistant integration replacing the Tado Auto-Assist add-on (geofenc
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-tado_aa/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-tado_aa/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-tado_aa/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-tado_aa/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->

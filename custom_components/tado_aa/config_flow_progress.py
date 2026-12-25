@@ -166,7 +166,9 @@ class OptionsSchemaMixin:
         max_val: int = 86400,
         unit: str | None = "s",
     ) -> tuple[Any, Any]:
-        return self._opt_num(key, default, min_val, max_val, step=10, unit=unit, as_int=True)
+        return self._opt_num(
+            key, default, min_val, max_val, step=10, unit=unit, as_int=True
+        )
 
     def build_runtime_tuning_schema(
         self,
