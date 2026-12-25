@@ -20,7 +20,10 @@ except ImportError:
 def map_connection_error(exc: Exception) -> str:
     """Map common network/auth exceptions to standard HA config_flow error keys."""
     msg = str(exc).lower()
-    if any(k in msg for k in ("401", "403", "unauthorized", "invalid_auth", "authentication")):
+    if any(
+        k in msg
+        for k in ("401", "403", "unauthorized", "invalid_auth", "authentication")
+    ):
         return "invalid_auth"
     if isinstance(exc, (TimeoutError, OSError)) or any(
         k in msg for k in ("timeout", "connect", "unreachable")
@@ -105,7 +108,11 @@ def build_select_selector(
 
 def build_section(schema: Any, *, collapsed: bool = True) -> Any:
     """Wrap a vol.Schema in a collapsible HA data_entry_flow.section (safe fallback)."""
-    return _ha_section(schema, {"collapsed": collapsed}) if _ha_section is not None else schema
+    return (
+        _ha_section(schema, {"collapsed": collapsed})
+        if _ha_section is not None
+        else schema
+    )
 
 
 def build_panel_deep_link(
@@ -173,7 +180,9 @@ def build_entity_hygiene_schema_from(
     pairs = [opt_bool("keep_empty_attributes", False)]
     if include_pruning:
         pairs.append(opt_bool("prune_stale_entities", True))
-        pairs.append(opt_num("stale_entity_ttl_hours", default_ttl_hours, 0, 720, unit="h"))
+        pairs.append(
+            opt_num("stale_entity_ttl_hours", default_ttl_hours, 0, 720, unit="h")
+        )
     return dict(pairs)
 
 
@@ -217,7 +226,9 @@ def discover_companion_entries(
     for domain, fields in targets.items():
         for entry in hass.config_entries.async_entries(domain):
             merged = {**entry.data, **entry.options}
-            extracted = {f: merged.get(f) for f in fields if merged.get(f) not in (None, "")}
+            extracted = {
+                f: merged.get(f) for f in fields if merged.get(f) not in (None, "")
+            }
             if extracted:
                 found[domain] = extracted
                 break
@@ -233,7 +244,9 @@ async def async_ensure_application_credentials(
     try:
         import importlib
 
-        mod = importlib.import_module("homeassistant.components." + "application_credentials")
+        mod = importlib.import_module(
+            "homeassistant.components." + "application_credentials"
+        )
         await mod.async_import_client_credential(
             hass,
             domain,
@@ -337,9 +350,15 @@ def merge_privacy_opt_in(
     return merged
 
 
-def build_github_api_fields(vol_mod: Any, token_key: str, current: str = "") -> dict[Any, Any]:
+def build_github_api_fields(
+    vol_mod: Any, token_key: str, current: str = ""
+) -> dict[Any, Any]:
     """Build optional masked GitHub token field for OptionsFlow."""
-    return {vol_mod.Optional(token_key, default=str(current or "")): build_password_selector()}
+    return {
+        vol_mod.Optional(
+            token_key, default=str(current or "")
+        ): build_password_selector()
+    }
 
 
 def normalize_github_token_option(
@@ -369,7 +388,9 @@ def inject_github_api_section(
     return merged
 
 
-def get_sentinel_github_hint(hass: Any, entry: Any = None, lang: str | None = None) -> str:
+def get_sentinel_github_hint(
+    hass: Any, entry: Any = None, lang: str | None = None
+) -> str:
     """Resolve active GitHub auth source via HA Sentinel and return localized hint."""
     if lang is None:
         cfg = getattr(getattr(hass, "config", None), "language", "en")
